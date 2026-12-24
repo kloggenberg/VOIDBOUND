@@ -3,6 +3,8 @@ from enum import StrEnum
 
 import pygame
 
+from voidbound.systems.collision import resolve_walls
+
 
 class PlayerState(StrEnum):
     IDLE = "idle"
@@ -52,11 +54,23 @@ class Player:
         self.invulnerability_remaining = 0.0
         self._moving = False
 
-    def update(self, direction: pygame.Vector2, dt: float, bounds: pygame.Rect) -> None:
+    def update(
+        self,
+        direction: pygame.Vector2,
+        dt: float,
+        bounds: pygame.Rect,
+        walls: tuple[pygame.Rect, ...] = (),
+    ) -> None:
         self.invulnerability_remaining = max(0.0, self.invulnerability_remaining - dt)
-        self.move(direction, dt, bounds)
+        self.move(direction, dt, bounds, walls)
 
-    def move(self, direction: pygame.Vector2, dt: float, bounds: pygame.Rect) -> None:
+    def move(
+        self,
+        direction: pygame.Vector2,
+        dt: float,
+        bounds: pygame.Rect,
+        walls: tuple[pygame.Rect, ...] = (),
+    ) -> None:
         if self.health == 0:
             return
         previous = self.position.copy()
@@ -71,4 +85,5 @@ class Player:
         self.position.y = max(
             bounds.top + radius, min(self.position.y, bounds.bottom - radius)
         )
+        resolve_walls(previous, self.position, self.size, walls)
         self._moving = self.position != previous
