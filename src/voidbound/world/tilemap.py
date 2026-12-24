@@ -11,19 +11,13 @@ class Tile(Enum):
 
 
 class TileMap:
-    """Store tiles by row and column, with a wall around the outer edge."""
+    """Store tiles by row and column."""
 
     def __init__(self, columns: int, rows: int, tile_size: int) -> None:
         if min(columns, rows, tile_size) <= 0:
             raise ValueError("Map dimensions and tile size must be positive")
         self.tile_size = tile_size
-        self.tiles = [
-            [
-                Tile.WALL if x in (0, columns - 1) or y in (0, rows - 1) else Tile.FLOOR
-                for x in range(columns)
-            ]
-            for y in range(rows)
-        ]
+        self.tiles = [[Tile.FLOOR] * columns for _ in range(rows)]
 
     def render(self) -> pygame.Surface:
         """Render a snapshot for reuse until the tiles change."""

@@ -2,7 +2,7 @@ import pygame
 
 from voidbound.core import settings
 from voidbound.entities.player import Player
-from voidbound.world.tilemap import TileMap
+from voidbound.world.room import Room
 
 
 def movement_input() -> pygame.Vector2:
@@ -21,10 +21,10 @@ def run() -> None:
         pygame.display.set_caption(settings.WINDOW_TITLE)
         clock = pygame.time.Clock()
         bounds = screen.get_rect()
-        tilemap = TileMap(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
-        terrain = tilemap.render()
+        room = Room(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
+        terrain = room.tilemap.render()
         terrain_rect = terrain.get_rect(center=bounds.center)
-        player = Player(pygame.Vector2(bounds.center))
+        player = Player(pygame.Vector2(terrain_rect.topleft) + room.player_spawn)
         marker = pygame.Rect(0, 0, player.size, player.size)
 
         while True:
