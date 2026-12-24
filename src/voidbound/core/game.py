@@ -4,7 +4,7 @@ from voidbound.core import settings
 from voidbound.core.camera import Camera
 from voidbound.core.display import Display
 from voidbound.entities.player import Player
-from voidbound.world.room import Room
+from voidbound.world.dungeon import build_dungeon
 
 
 def movement_input() -> pygame.Vector2:
@@ -23,7 +23,7 @@ def run() -> None:
         screen = display.canvas
         pygame.display.set_caption(settings.WINDOW_TITLE)
         clock = pygame.time.Clock()
-        room = Room(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
+        room = build_dungeon(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
         terrain = room.tilemap.render()
         bounds = terrain.get_rect()
         camera = Camera(screen.get_size(), bounds)
