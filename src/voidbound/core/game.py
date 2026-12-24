@@ -1,0 +1,39 @@
+import pygame
+
+from voidbound.entities.player import Player
+
+
+def movement_input() -> pygame.Vector2:
+    keys = pygame.key.get_pressed()
+    left = keys[pygame.K_a] or keys[pygame.K_LEFT]
+    right = keys[pygame.K_d] or keys[pygame.K_RIGHT]
+    up = keys[pygame.K_w] or keys[pygame.K_UP]
+    down = keys[pygame.K_s] or keys[pygame.K_DOWN]
+    return pygame.Vector2(right - left, down - up)
+
+
+def run() -> None:
+    pygame.display.init()
+    try:
+        screen = pygame.display.set_mode((960, 540))
+        pygame.display.set_caption("VOIDBOUND")
+        clock = pygame.time.Clock()
+        bounds = screen.get_rect()
+        player = Player(pygame.Vector2(bounds.center))
+        marker = pygame.Rect(0, 0, player.size, player.size)
+
+        while True:
+            dt = clock.tick(60) / 1000
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    return
+
+            player.move(movement_input(), dt, bounds)
+            screen.fill("#100e18")
+            marker.center = round(player.position.x), round(player.position.y)
+            pygame.draw.rect(screen, "#c4a4ff", marker)
+            pygame.display.flip()
+    finally:
+        pygame.quit()
