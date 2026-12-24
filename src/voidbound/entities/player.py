@@ -14,5 +14,9 @@ class Player:
             self.position += direction.normalize() * self.speed * dt
 
         radius = self.size / 2
-        self.position.x = max(bounds.left + radius, min(self.position.x, bounds.right - radius))
-        self.position.y = max(bounds.top + radius, min(self.position.y, bounds.bottom - radius))
+        self.position.x = max(
+            bounds.left + radius, min(self.position.x, bounds.right - radius)
+        )
+        self.position.y = max(
+            bounds.top + radius, min(self.position.y, bounds.bottom - radius)
+        )
