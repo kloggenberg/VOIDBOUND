@@ -1,7 +1,7 @@
 # VOIDBOUND
 
 VOIDBOUND is a top-down action roguelike built with Python and Pygame.
-The current prototype opens a 640 x 360 window with a movable purple square.
+The current prototype opens a resizable 1280 x 720 window with a movable purple square.
 
 ## Run the game on Windows
 
@@ -36,7 +36,11 @@ run this instead
 | Control | Action |
 | --- | --- |
 | WASD or arrow keys | Move in eight directions |
+| F11 | Toggle fullscreen |
 | Escape or window close button | Quit |
+
+The game renders at 640 x 360 and scales in whole-number steps. Black borders
+fill any extra space. The minimum window size is 640 x 360.
 
 Edit `src/voidbound/core/settings.py` to change the window size, title,
 target frame rate or colours. Restart the game to apply changes.

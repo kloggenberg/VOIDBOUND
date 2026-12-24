@@ -1,6 +1,7 @@
 import pygame
 
 from voidbound.core import settings
+from voidbound.core.display import Display
 from voidbound.entities.player import Player
 from voidbound.world.room import Room
 
@@ -17,7 +18,8 @@ def movement_input() -> pygame.Vector2:
 def run() -> None:
     pygame.display.init()
     try:
-        screen = pygame.display.set_mode(settings.WINDOW_SIZE)
+        display = Display()
+        screen = display.canvas
         pygame.display.set_caption(settings.WINDOW_TITLE)
         clock = pygame.time.Clock()
         bounds = screen.get_rect()
@@ -30,6 +32,7 @@ def run() -> None:
         while True:
             dt = clock.tick(settings.TARGET_FPS) / 1000
             for event in pygame.event.get():
+                display.handle_event(event)
                 if event.type == pygame.QUIT:
                     return
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
@@ -40,6 +43,6 @@ def run() -> None:
             screen.blit(terrain, terrain_rect)
             marker.center = round(player.position.x), round(player.position.y)
             pygame.draw.rect(screen, settings.PLAYER_COLOR, marker)
-            pygame.display.flip()
+            display.present()
     finally:
         pygame.quit()
