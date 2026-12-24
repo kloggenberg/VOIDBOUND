@@ -1,6 +1,7 @@
 import pygame
 
 from voidbound.core import settings
+from voidbound.core.camera import Camera
 from voidbound.core.display import Display
 from voidbound.entities.player import Player
 from voidbound.world.room import Room
@@ -22,12 +23,12 @@ def run() -> None:
         screen = display.canvas
         pygame.display.set_caption(settings.WINDOW_TITLE)
         clock = pygame.time.Clock()
-        bounds = screen.get_rect()
         room = Room(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
         terrain = room.tilemap.render()
-        terrain_rect = terrain.get_rect(center=bounds.center)
-        walls = room.tilemap.wall_rects(terrain_rect.topleft)
-        player = Player(pygame.Vector2(terrain_rect.topleft) + room.player_spawn)
+        bounds = terrain.get_rect()
+        camera = Camera(screen.get_size(), bounds)
+        walls = room.tilemap.wall_rects(bounds.topleft)
+        player = Player(pygame.Vector2(room.player_spawn))
         marker = pygame.Rect(0, 0, player.size, player.size)
 
         while True:
@@ -40,9 +41,10 @@ def run() -> None:
                     return
 
             player.update(movement_input(), dt, bounds, walls)
+            camera.follow(player.position)
             screen.fill(settings.BACKGROUND_COLOR)
-            screen.blit(terrain, terrain_rect)
-            marker.center = round(player.position.x), round(player.position.y)
+            screen.blit(terrain, (0, 0), camera.viewport)
+            marker.center = camera.world_to_screen(player.position)
             pygame.draw.rect(screen, settings.PLAYER_COLOR, marker)
             display.present()
     finally:

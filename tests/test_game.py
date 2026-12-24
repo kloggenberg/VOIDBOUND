@@ -31,7 +31,6 @@ def test_window_draws_player_and_closes(
     assert not pygame.display.get_init()
     (frame,) = frames
     assert frame.get_size() == settings.WINDOW_SIZE
-    assert frame.get_at((0, 0)) == pygame.Color(settings.BACKGROUND_COLOR)
-    assert frame.get_at((672, 360)) == pygame.Color(settings.PLAYER_COLOR)
-    assert frame.get_at((32, 8)) == pygame.Color(settings.WALL_COLOR)
-    assert frame.get_at((96, 104)) == pygame.Color(settings.FLOOR_COLOR)
+    assert frame.get_at(frame.get_rect().center) == pygame.Color(settings.PLAYER_COLOR)
+    assert frame.get_at((0, 0)) == pygame.Color(settings.FLOOR_COLOR)
+    assert frame.get_at((30, 0)) == pygame.Color(settings.BACKGROUND_COLOR)
