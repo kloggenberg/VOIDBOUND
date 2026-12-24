@@ -2,6 +2,7 @@ import pygame
 
 from voidbound.core import settings
 from voidbound.entities.player import Player
+from voidbound.world.tilemap import TileMap
 
 
 def movement_input() -> pygame.Vector2:
@@ -20,6 +21,9 @@ def run() -> None:
         pygame.display.set_caption(settings.WINDOW_TITLE)
         clock = pygame.time.Clock()
         bounds = screen.get_rect()
+        tilemap = TileMap(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
+        terrain = tilemap.render()
+        terrain_rect = terrain.get_rect(center=bounds.center)
         player = Player(pygame.Vector2(bounds.center))
         marker = pygame.Rect(0, 0, player.size, player.size)
 
@@ -33,6 +37,7 @@ def run() -> None:
 
             player.update(movement_input(), dt, bounds)
             screen.fill(settings.BACKGROUND_COLOR)
+            screen.blit(terrain, terrain_rect)
             marker.center = round(player.position.x), round(player.position.y)
             pygame.draw.rect(screen, settings.PLAYER_COLOR, marker)
             pygame.display.flip()
