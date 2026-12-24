@@ -1,5 +1,6 @@
 import pygame
 
+from voidbound.core import settings
 from voidbound.entities.player import Player
 
 
@@ -15,15 +16,15 @@ def movement_input() -> pygame.Vector2:
 def run() -> None:
     pygame.display.init()
     try:
-        screen = pygame.display.set_mode((960, 540))
-        pygame.display.set_caption("VOIDBOUND")
+        screen = pygame.display.set_mode(settings.WINDOW_SIZE)
+        pygame.display.set_caption(settings.WINDOW_TITLE)
         clock = pygame.time.Clock()
         bounds = screen.get_rect()
         player = Player(pygame.Vector2(bounds.center))
         marker = pygame.Rect(0, 0, player.size, player.size)
 
         while True:
-            dt = clock.tick(60) / 1000
+            dt = clock.tick(settings.TARGET_FPS) / 1000
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     return
@@ -31,9 +32,9 @@ def run() -> None:
                     return
 
             player.update(movement_input(), dt, bounds)
-            screen.fill("#100e18")
+            screen.fill(settings.BACKGROUND_COLOR)
             marker.center = round(player.position.x), round(player.position.y)
-            pygame.draw.rect(screen, "#c4a4ff", marker)
+            pygame.draw.rect(screen, settings.PLAYER_COLOR, marker)
             pygame.display.flip()
     finally:
         pygame.quit()
