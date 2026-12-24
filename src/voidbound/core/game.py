@@ -30,7 +30,7 @@ def run() -> None:
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                     return
 
-            player.move(movement_input(), dt, bounds)
+            player.update(movement_input(), dt, bounds)
             screen.fill("#100e18")
             marker.center = round(player.position.x), round(player.position.y)
             pygame.draw.rect(screen, "#c4a4ff", marker)
