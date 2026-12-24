@@ -1,0 +1,7 @@
+"""Window and rendering settings."""
+
+WINDOW_TITLE = "VOIDBOUND"
+WINDOW_SIZE = (640, 360)
+TARGET_FPS = 60
+BACKGROUND_COLOR = "#100e18"
+PLAYER_COLOR = "#c4a4ff"

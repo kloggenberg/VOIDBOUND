@@ -1,0 +1,35 @@
+from unittest.mock import patch
+
+import pygame
+import pytest
+
+from voidbound.core import game, settings
+
+
+@pytest.mark.parametrize(
+    "exit_event",
+    [
+        pygame.event.Event(pygame.QUIT),
+        pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE),
+    ],
+)
+def test_window_draws_player_and_closes(
+    monkeypatch: pytest.MonkeyPatch, exit_event: pygame.event.Event
+) -> None:
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    frames = []
+
+    def capture_frame() -> None:
+        frames.append(pygame.display.get_surface().copy())
+
+    with (
+        patch("pygame.event.get", side_effect=[[], [exit_event]]),
+        patch("pygame.display.flip", side_effect=capture_frame),
+    ):
+        game.run()
+
+    assert not pygame.display.get_init()
+    (frame,) = frames
+    assert frame.get_size() == settings.WINDOW_SIZE
+    assert frame.get_at((0, 0)) == pygame.Color(settings.BACKGROUND_COLOR)
+    assert frame.get_at(frame.get_rect().center) == pygame.Color(settings.PLAYER_COLOR)
