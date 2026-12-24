@@ -19,6 +19,17 @@ class TileMap:
         self.tile_size = tile_size
         self.tiles = [[Tile.FLOOR] * columns for _ in range(rows)]
 
+    def wall_rects(self, origin: tuple[int, int]) -> tuple[pygame.Rect, ...]:
+        """Return solid tile bounds aligned with the rendered map."""
+        left, top = origin
+        size = self.tile_size
+        return tuple(
+            pygame.Rect(left + x * size, top + y * size, size, size)
+            for y, row in enumerate(self.tiles)
+            for x, tile in enumerate(row)
+            if tile is Tile.WALL
+        )
+
     def render(self) -> pygame.Surface:
         """Render a snapshot for reuse until the tiles change."""
         size = self.tile_size

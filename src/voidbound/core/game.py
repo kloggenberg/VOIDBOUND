@@ -26,6 +26,7 @@ def run() -> None:
         room = Room(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
         terrain = room.tilemap.render()
         terrain_rect = terrain.get_rect(center=bounds.center)
+        walls = room.tilemap.wall_rects(terrain_rect.topleft)
         player = Player(pygame.Vector2(terrain_rect.topleft) + room.player_spawn)
         marker = pygame.Rect(0, 0, player.size, player.size)
 
@@ -38,7 +39,7 @@ def run() -> None:
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                     return
 
-            player.update(movement_input(), dt, bounds)
+            player.update(movement_input(), dt, bounds, walls)
             screen.fill(settings.BACKGROUND_COLOR)
             screen.blit(terrain, terrain_rect)
             marker.center = round(player.position.x), round(player.position.y)
