@@ -3,6 +3,7 @@ import pygame
 from voidbound.core import settings
 from voidbound.core.camera import Camera
 from voidbound.core.display import Display
+from voidbound.core.lighting import Lighting
 from voidbound.ui.hud import PlayerHUD
 from voidbound.world.world import build_world
 
@@ -23,6 +24,7 @@ def run() -> None:
         display = Display()
         hud = PlayerHUD()
         screen = display.canvas
+        lighting = Lighting(screen.get_size())
         pygame.display.set_caption(settings.WINDOW_TITLE)
         clock = pygame.time.Clock()
         world = build_world(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
@@ -48,11 +50,13 @@ def run() -> None:
             camera.follow(player.position)
             screen.fill(settings.BACKGROUND_COLOR)
             screen.blit(room.terrain, (0, 0), camera.viewport)
+            player_center = camera.world_to_screen(player.position)
+            lighting.apply(screen, camera.viewport, player_center, room.torches, dt)
             for enemy in room.enemies:
                 enemy_rect = pygame.Rect(0, 0, enemy.size, enemy.size)
                 enemy_rect.center = camera.world_to_screen(enemy.position)
                 pygame.draw.rect(screen, settings.ENEMY_COLOR, enemy_rect)
-            marker.center = camera.world_to_screen(player.position)
+            marker.center = player_center
             pygame.draw.rect(screen, settings.PLAYER_COLOR, marker)
             hud.draw(screen, player)
             display.present()

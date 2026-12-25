@@ -14,6 +14,7 @@ class RoomState:
         self.room = room
         self.enemies = enemies
         self.terrain = room.tilemap.render()
+        self.torches = room.tilemap.torch_centers()
         self.bounds = self.terrain.get_rect()
         self.walls = room.tilemap.wall_rects(self.bounds.topleft)
 
