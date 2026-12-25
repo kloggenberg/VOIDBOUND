@@ -2,7 +2,7 @@ from enum import Enum, auto
 
 import pygame
 
-from voidbound.core import settings
+from voidbound.world.decoration import floor_tile, pillar_tile, wall_tile
 
 
 class Tile(Enum):
@@ -35,17 +35,22 @@ class TileMap:
         """Render a snapshot for reuse until the tiles change."""
         size = self.tile_size
         surface = pygame.Surface((len(self.tiles[0]) * size, len(self.tiles) * size))
-        surface.fill(settings.BACKGROUND_COLOR)
-        colors = {
-            Tile.FLOOR: settings.FLOOR_COLOR,
-            Tile.WALL: settings.WALL_COLOR,
-            Tile.PILLAR: settings.PILLAR_COLOR,
-        }
+
+        def scaled(tile: pygame.Surface) -> pygame.Surface:
+            return pygame.transform.scale(tile, (size, size))
+
+        floors = [scaled(floor_tile(i)) for i in range(5)]
+        walls = [scaled(wall_tile(False)), scaled(wall_tile(True))]
+        pillar = scaled(pillar_tile())
         for y, row in enumerate(self.tiles):
             for x, tile in enumerate(row):
-                rect = pygame.Rect(x * size, y * size, size, size)
-                if size > 1:
-                    rect.width -= 1
-                    rect.height -= 1
-                pygame.draw.rect(surface, colors[tile], rect)
+                if tile is Tile.FLOOR:
+                    # Stable variation without changing the dungeon or its random seed.
+                    variant = (x * 17 + y * 31 + x * y * 7 + x * x + y * y) % 19
+                    image = floors[variant] if variant < len(floors) else floors[0]
+                elif tile is Tile.WALL:
+                    image = walls[1] if (x + 3 * y) % 7 == 3 else walls[0]
+                else:
+                    image = pillar
+                surface.blit(image, (x * size, y * size))
         return surface
