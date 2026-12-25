@@ -43,7 +43,7 @@ def run() -> None:
             bounds, walls = room.bounds, room.walls
             player.update(movement_input(), dt, bounds, walls)
             for enemy in room.enemies:
-                enemy.pursue(player, dt, bounds, walls)
+                enemy.update_ai(player, dt, bounds, walls)
             camera.bounds = bounds
             camera.follow(player.position)
             screen.fill(settings.BACKGROUND_COLOR)
