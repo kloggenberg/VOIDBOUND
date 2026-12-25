@@ -1,3 +1,5 @@
+"""Shade visible terrain with reusable gradients and animated torch halos."""
+
 from math import sin
 
 import pygame
@@ -6,7 +8,15 @@ from voidbound.core import settings
 
 
 def _glow(radius: int, color: tuple[int, int, int]) -> pygame.Surface:
-    """Build a reusable radial gradient with a soft outer edge."""
+    """Build a radial gradient that fades to black at the edge.
+
+    Args:
+        radius: Positive radius in canvas pixels.
+        color: Peak RGB contribution at the centre.
+
+    Returns:
+        A square surface with side length twice the radius.
+    """
     surface = pygame.Surface((radius * 2, radius * 2))
     for r in range(radius, 0, -1):
         intensity = (1 - (r / radius) ** 2) ** 3
@@ -16,7 +26,20 @@ def _glow(radius: int, color: tuple[int, int, int]) -> pygame.Surface:
 
 
 class Lighting:
+    """Combine ambient shading, player illumination and torch flicker.
+
+    Attributes:
+        mask: Reusable RGB multipliers for the current frame.
+        halos: Precomputed brightness levels for warm additive lighting.
+        time: Accumulated visual time in seconds.
+    """
+
     def __init__(self, size: tuple[int, int]) -> None:
+        """Allocate the lighting mask and reusable gradients.
+
+        Args:
+            size: Internal canvas dimensions in pixels.
+        """
         self.mask = pygame.Surface(size)
         self.player_light = _glow(settings.PLAYER_LIGHT_RADIUS, (135, 135, 100))
         self.torch_light = _glow(settings.TORCH_LIGHT_RADIUS, (135, 113, 65))
@@ -34,6 +57,15 @@ class Lighting:
         torches: list[tuple[int, int]],
         dt: float,
     ) -> None:
+        """Shade the canvas in place before drawing actors and the HUD.
+
+        Args:
+            canvas: Internal surface containing the visible terrain.
+            viewport: Camera rectangle in world coordinates.
+            player_center: Player centre already projected to canvas pixels.
+            torches: Flame centres in world pixels.
+            dt: Elapsed frame time in seconds, independent of simulation ticks.
+        """
         self.time += dt
         self.mask.fill(settings.AMBIENT_LIGHT)
         add = pygame.BLEND_RGB_ADD
@@ -49,6 +81,7 @@ class Lighting:
                 continue
             self.mask.blit(self.torch_light, rect, special_flags=add)
             phase = x * 0.13 + y * 0.31
+            # Two waves sum to [-2, 2]. Map that interval to the nine cached halos.
             pulse = sin(self.time * 7 + phase) + sin(self.time * 13 - phase)
             visible.append((self.halos[round(4 + 2 * pulse)], rect))
 

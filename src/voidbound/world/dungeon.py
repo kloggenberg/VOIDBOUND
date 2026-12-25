@@ -1,9 +1,23 @@
+"""Assemble the fixed arena from mirrored architectural features."""
+
 from voidbound.world.room import Room
 from voidbound.world.tilemap import Tile
 
 
 def build_dungeon(columns: int, rows: int, tile_size: int) -> Room:
-    """Build the fixed layout by reflecting the northwest quarter across both axes."""
+    """Build the arena by reflecting its northwest quarter across both axes.
+
+    Args:
+        columns: Width in tiles.
+        rows: Height in tiles.
+        tile_size: Positive side length of each tile in pixels.
+
+    Returns:
+        A room containing perimeter walls, pillars and internal partitions.
+
+    Raises:
+        ValueError: The grid is smaller than 40 by 24 or tile size is invalid.
+    """
     if columns < 40 or rows < 24:
         raise ValueError("This layout needs at least 40 columns and 24 rows")
     room = Room(columns, rows, tile_size)
@@ -11,6 +25,13 @@ def build_dungeon(columns: int, rows: int, tile_size: int) -> Room:
     mid_x, mid_y = columns // 2, rows // 2
 
     def place(x: int, y: int, tile: Tile) -> None:
+        """Set a tile and its three reflected counterparts.
+
+        Args:
+            x: Source column.
+            y: Source row.
+            tile: Material to place at all four positions.
+        """
         for column in (x, columns - 1 - x):
             for row in (y, rows - 1 - y):
                 tiles[row][column] = tile

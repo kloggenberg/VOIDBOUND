@@ -1,3 +1,5 @@
+"""Check the handcrafted arena for accessibility and solid artwork."""
+
 import pygame
 
 from voidbound.core import settings
@@ -7,6 +9,7 @@ from voidbound.world.tilemap import Tile
 
 
 def test_all_floor_tiles_reachable_from_spawn() -> None:
+    """Flood-fill from spawn and require every floor cell to be reachable."""
     room = build_dungeon(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
     size = room.tilemap.tile_size
     x, y = room.player_spawn
@@ -28,6 +31,7 @@ def test_all_floor_tiles_reachable_from_spawn() -> None:
 
 
 def test_interior_obstacles_are_visible_and_solid() -> None:
+    """Match rendered pillar and wall samples to their collision rectangles."""
     grid = build_dungeon(40, 24, 32).tilemap
     terrain = render_terrain(grid).surface
     walls = grid.wall_rects((0, 0))

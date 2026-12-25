@@ -1,1 +1,1 @@
-"""Tile-based world representation and rendering."""
+"""Build dungeon layouts, place enemies and track the active room."""

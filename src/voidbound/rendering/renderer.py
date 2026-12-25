@@ -1,3 +1,5 @@
+"""Compose world, entity and interface layers on the internal canvas."""
+
 from weakref import WeakKeyDictionary
 
 import pygame
@@ -12,9 +14,18 @@ from voidbound.world.tilemap import TileMap
 
 
 class Renderer:
-    """Compose a frame on the internal canvas without advancing gameplay."""
+    """Render the active room without advancing the simulation.
+
+    Static terrain is cached by map identity. Replace a changed map to
+    refresh its artwork. Weak keys let discarded maps release their caches.
+    """
 
     def __init__(self, canvas: pygame.Surface) -> None:
+        """Prepare the camera, lights and HUD after font initialisation.
+
+        Args:
+            canvas: Internal surface owned by the display.
+        """
         self.canvas = canvas
         self.camera = Camera(canvas.get_size(), canvas.get_rect())
         self.lighting = Lighting(canvas.get_size())
@@ -23,6 +34,12 @@ class Renderer:
         self._terrain: WeakKeyDictionary[TileMap, Terrain] = WeakKeyDictionary()
 
     def draw(self, session: Run, dt: float) -> None:
+        """Draw lit terrain, enemies, the player and finally the health panel.
+
+        Args:
+            session: Active run containing the player and current room.
+            dt: Frame duration in seconds used to animate lighting.
+        """
         room = session.world.current
         player = session.player
         grid = room.room.tilemap
