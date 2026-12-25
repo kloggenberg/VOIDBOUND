@@ -7,7 +7,7 @@ All package paths below are relative to `src/voidbound/`.
 
 | Area | Current responsibilities |
 | --- | --- |
-| `core/` | Input, variable delta time, camera, display scaling, lighting and frame composition |
+| `core/` | Input, fixed-step simulation, camera, display scaling, lighting and frame composition |
 | `entities/` | Player movement, health and invulnerability, enemy pursuit and attacks |
 | `systems/collision.py` | Axis-separated movement against solid rectangles |
 | `progression/run.py` | Player creation, room entry and world replacement |
@@ -50,11 +50,14 @@ The R shortcut, inventory, restart flow and permanent profiles are planned.
 
 ## Simulation and state transitions
 
-- `core/timing.py` accumulates elapsed seconds. Consume one fixed
-  `dt = 1 / 60` per simulation tick and render once per display frame.
-  Limit catch-up after a long pause. Keep interpolation out of collision math.
-- Poll window events every frame. Apply held movement each tick and consume
-  one-shot actions such as dash or regeneration once per press.
+- `core/timing.py` accumulates elapsed milliseconds as thousandths of a
+  tick. Movement, collision, enemy AI and combat use a fixed 1/60 second
+  per tick. After a stall the loop runs at most five ticks per frame,
+  discards excess whole ticks and carries the fractional remainder.
+- Poll events and sample held movement once per display frame. Reuse that
+  input for zero or more simulation ticks. Draw once per frame and advance
+  lighting using elapsed frame time. Future one-shot actions such as dash
+  should queue until the next tick and fire once.
 - `states/` controls transitions from MENU to PLAYING, then GAME_OVER on
   death. Restart creates a new run. Only PLAYING advances the dungeon.
 - Keep combat, movement timers and AI in simulation time. The camera and
