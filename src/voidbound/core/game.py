@@ -4,6 +4,7 @@ from voidbound.core import settings
 from voidbound.core.camera import Camera
 from voidbound.core.display import Display
 from voidbound.core.lighting import Lighting
+from voidbound.core.timing import FIXED_DT, FixedStepClock
 from voidbound.ui.hud import PlayerHUD
 from voidbound.world.world import build_world
 
@@ -26,6 +27,7 @@ def run() -> None:
         screen = display.canvas
         lighting = Lighting(screen.get_size())
         pygame.display.set_caption(settings.WINDOW_TITLE)
+        simulation = FixedStepClock()
         clock = pygame.time.Clock()
         world = build_world(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
         player = world.player
@@ -33,7 +35,7 @@ def run() -> None:
         marker = pygame.Rect(0, 0, player.size, player.size)
 
         while True:
-            dt = clock.tick(settings.TARGET_FPS) / 1000
+            elapsed_ms = clock.tick(settings.TARGET_FPS)
             for event in pygame.event.get():
                 display.handle_event(event)
                 if event.type == pygame.QUIT:
@@ -43,15 +45,20 @@ def run() -> None:
 
             room = world.current
             bounds, walls = room.bounds, room.walls
-            player.update(movement_input(), dt, bounds, walls)
-            for enemy in room.enemies:
-                enemy.update_ai(player, dt, bounds, walls)
+            direction = movement_input()
+            for _ in range(simulation.advance(elapsed_ms)):
+                player.update(direction, FIXED_DT, bounds, walls)
+                for enemy in room.enemies:
+                    enemy.update_ai(player, FIXED_DT, bounds, walls)
+
             camera.bounds = bounds
             camera.follow(player.position)
             screen.fill(settings.BACKGROUND_COLOR)
             screen.blit(room.terrain, (0, 0), camera.viewport)
             player_center = camera.world_to_screen(player.position)
-            lighting.apply(screen, camera.viewport, player_center, room.torches, dt)
+            lighting.apply(
+                screen, camera.viewport, player_center, room.torches, elapsed_ms / 1000
+            )
             for enemy in room.enemies:
                 enemy_rect = pygame.Rect(0, 0, enemy.size, enemy.size)
                 enemy_rect.center = camera.world_to_screen(enemy.position)
