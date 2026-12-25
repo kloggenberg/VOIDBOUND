@@ -23,7 +23,9 @@ def run() -> None:
         screen = display.canvas
         pygame.display.set_caption(settings.WINDOW_TITLE)
         clock = pygame.time.Clock()
-        room = build_dungeon(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
+        room = build_dungeon(
+            settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE
+        )
         terrain = room.tilemap.render()
         bounds = terrain.get_rect()
         camera = Camera(screen.get_size(), bounds)
