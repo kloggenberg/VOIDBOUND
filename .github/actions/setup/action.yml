@@ -1,0 +1,32 @@
+name: Set up Python
+description: Prepare the Windows Python environment and cache pip downloads per job.
+inputs:
+  python-version:
+    description: Python version to install
+    default: "3.12"
+  ruff-only:
+    description: Install only the Ruff version pinned in the development dependencies
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      id: python
+      with:
+        python-version: ${{ inputs.python-version }}
+    - uses: actions/cache@v4
+      with:
+        path: ~/AppData/Local/pip/Cache
+        key: pip-${{ runner.os }}-${{ github.job }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
+    - if: inputs.ruff-only == 'true'
+      shell: python
+      run: |
+        import subprocess
+        import sys
+        import tomllib
+
+        with open("pyproject.toml", "rb") as config:
+            extras = tomllib.load(config)["project"]["optional-dependencies"]
+        ruff = next(dep for dep in extras["dev"] if dep.startswith("ruff=="))
+        subprocess.run([sys.executable, "-m", "pip", "install", ruff], check=True)

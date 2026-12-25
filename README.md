@@ -67,9 +67,31 @@ target frame rate or colours. Restart the game to apply changes.
 
 ## Development checks
 
-Run this block from the project root to select the local Python interpreter
-and run the four checks locally. GitHub Actions runs them on pull requests
-targeting `main` and on pushes to `main`, including merges.
+GitHub Actions runs eight checks on pull requests targeting `main` and on
+pushes to `main`. A newer run for the same PR cancels its predecessor.
+Each job has a ten-minute timeout and a separate pip download cache.
+
+| Check | What it verifies |
+| --- | --- |
+| Build | Package a Python wheel on Windows |
+| Tests and Tests (3.11) | Run headless pytest on Python 3.12 and 3.11 |
+| Lint | Check Ruff rules, import order and a maximum complexity of 12 |
+| Formatting | Check Ruff formatting without editing files |
+| Documentation | Check public docstrings using Ruff's Google convention |
+| Type Checking | Run mypy on the application and entry point |
+| Security | Scan application code with Bandit and installed packages with pip-audit |
+
+Open a workflow run in **Actions** to see test counts and coverage summaries.
+Download the wheel or either Python version's test reports under **Artifacts**
+within 14 days. Reports include JUnit XML, coverage XML and an HTML report.
+Extract the report and open `html/index.html` to inspect uncovered lines.
+Coverage establishes a baseline without a minimum percentage.
+
+### Run checks locally
+
+Use PowerShell in the project root. The optional tool dependencies are for
+development only. Run the dependency audit in an isolated environment since
+it checks all installed packages except editable projects.
 
 ```powershell
 $python = ".\.venv\Scripts\python.exe"
@@ -77,14 +99,14 @@ if (-not (Test-Path $python)) {
     $python = ".\.venv\tools\python.exe"
 }
 
-# Run the tests
-& $python -m pytest -q
-
-# Check linting and formatting without editing files
+& $python -m pip install -e ".[dev,typing,security]"
+& $python -m pytest -q --cov=voidbound --cov-branch --cov-report=term-missing
 & $python -m ruff check .
+& $python -m ruff check --select D .
 & $python -m ruff format --check .
-
-# Build a Python wheel in dist/
+& $python -m mypy
+& $python -m bandit -r src main.py
+& $python -m pip_audit --skip-editable
 & $python -m pip wheel --no-deps --wheel-dir dist .
 ```
 
