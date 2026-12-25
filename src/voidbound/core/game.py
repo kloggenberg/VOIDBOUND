@@ -3,10 +3,8 @@ import pygame
 from voidbound.core import settings
 from voidbound.core.camera import Camera
 from voidbound.core.display import Display
-from voidbound.entities.player import Player
 from voidbound.ui.hud import PlayerHUD
-from voidbound.world.dungeon import build_dungeon
-from voidbound.world.spawning import spawn_enemies
+from voidbound.world.world import build_world
 
 
 def movement_input() -> pygame.Vector2:
@@ -27,15 +25,9 @@ def run() -> None:
         screen = display.canvas
         pygame.display.set_caption(settings.WINDOW_TITLE)
         clock = pygame.time.Clock()
-        room = build_dungeon(
-            settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE
-        )
-        terrain = room.tilemap.render()
-        bounds = terrain.get_rect()
-        camera = Camera(screen.get_size(), bounds)
-        walls = room.tilemap.wall_rects(bounds.topleft)
-        player = Player(pygame.Vector2(room.player_spawn))
-        enemies = spawn_enemies(room)
+        world = build_world(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
+        player = world.player
+        camera = Camera(screen.get_size(), world.current.bounds)
         marker = pygame.Rect(0, 0, player.size, player.size)
 
         while True:
@@ -47,13 +39,16 @@ def run() -> None:
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                     return
 
+            room = world.current
+            bounds, walls = room.bounds, room.walls
             player.update(movement_input(), dt, bounds, walls)
-            for enemy in enemies:
+            for enemy in room.enemies:
                 enemy.update_ai(player, dt, bounds, walls)
+            camera.bounds = bounds
             camera.follow(player.position)
             screen.fill(settings.BACKGROUND_COLOR)
-            screen.blit(terrain, (0, 0), camera.viewport)
-            for enemy in enemies:
+            screen.blit(room.terrain, (0, 0), camera.viewport)
+            for enemy in room.enemies:
                 enemy_rect = pygame.Rect(0, 0, enemy.size, enemy.size)
                 enemy_rect.center = camera.world_to_screen(enemy.position)
                 pygame.draw.rect(screen, settings.ENEMY_COLOR, enemy_rect)
