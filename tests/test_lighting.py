@@ -1,6 +1,7 @@
 import pygame
 
-from voidbound.core.lighting import Lighting
+from voidbound.rendering.lighting import Lighting
+from voidbound.rendering.tiles import render_terrain
 from voidbound.world.tilemap import Tile, TileMap
 
 
@@ -9,7 +10,7 @@ def test_light_sources_match_decorated_walls() -> None:
     grid.tiles[0][3] = Tile.WALL
     grid.tiles[0][4] = Tile.WALL
     grid.tiles[1][0] = Tile.PILLAR
-    assert grid.torch_centers() == [(112, 10)]
+    assert render_terrain(grid).torches == [(112, 10)]
 
 
 def test_player_light_tracks_screen_position() -> None:

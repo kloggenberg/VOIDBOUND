@@ -5,14 +5,12 @@ from voidbound.world.spawning import spawn_enemies
 
 
 class RoomState:
-    """Keep a room's terrain, obstacles and enemies together across visits."""
+    """Keep a room's layout, obstacles and enemies together across visits."""
 
     def __init__(self, room: Room, enemies: list[Enemy]) -> None:
         self.room = room
         self.enemies = enemies
-        self.terrain = room.tilemap.render()
-        self.torches = room.tilemap.torch_centers()
-        self.bounds = self.terrain.get_rect()
+        self.bounds = room.tilemap.bounds
         self.walls = room.tilemap.wall_rects(self.bounds.topleft)
 
 
