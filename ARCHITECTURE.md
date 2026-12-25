@@ -10,20 +10,20 @@ All package paths below are relative to `src/voidbound/`.
 | `core/` | Input, fixed-step simulation, camera, display scaling, lighting and frame composition |
 | `entities/` | Player movement, health and invulnerability, enemy pursuit and attacks |
 | `systems/collision.py` | Axis-separated movement against solid rectangles |
+| `progression/run.py` | Player creation, room entry and world replacement |
 | `world/` | Room layouts, tiles, decorations, spawns and active room management |
 | `ui/hud.py` | Screen-space player health display |
 
-Today, [World](src/voidbound/world/world.py) constructs the player and keeps
-a dictionary of rooms. Each `RoomState` holds the room, enemies, rendered
-terrain, lights, bounds and solid rectangles. Only the active room updates.
-The terrain is drawn as a single cached surface, so actors always appear
-above the walls. Two changes unlock the redesign. Move player ownership
-into a run, then separate terrain data from drawing.
+[Run](src/voidbound/progression/run.py) owns the player and the current
+[World](src/voidbound/world/world.py). Each world tracks its rooms and
+active location. Each `RoomState` holds the room, enemies, rendered terrain,
+lights, bounds and solid rectangles. Only the active room updates.
+Terrain is still drawn as a single cached surface, so actors appear above
+walls until the rendering refactor.
 
 ## Target ownership
 
-The following packages and types are proposed. Introduce each when its
-[roadmap](ROADMAP.md) branch needs it.
+The [roadmap](ROADMAP.md) extends these boundaries as features arrive.
 
 | Owner | Holds | Lifetime |
 | --- | --- | --- |
@@ -42,11 +42,11 @@ The following packages and types are proposed. Introduce each when its
 | Regenerate with R | Player instance, health, inventory and run progress | Layout seed, world, spawns and map-dependent render caches |
 | Restart after death | Settings and future profile | Entire run, including player and world |
 
-The first refactor introduces `progression/run.py`. Move player construction
-and placement out of `World`. Let the world expose valid spawn locations.
-The run picks the destination, positions the existing player and updates the
-active location. Only a new run should initialise a fresh player. Defer
-profile storage until there is permanent progress to save.
+`Run.enter_room(name)` selects a room and positions the existing player at
+its spawn. `Run.replace_world(world)` takes a prepared world and places the
+same player at its active room's spawn. Neither operation heals or revives
+the player. Create a new `Run` with a fresh world to start another attempt.
+The R shortcut, inventory, restart flow and permanent profiles are planned.
 
 ## Simulation and state transitions
 

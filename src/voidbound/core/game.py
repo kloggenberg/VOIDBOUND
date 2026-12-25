@@ -5,6 +5,7 @@ from voidbound.core.camera import Camera
 from voidbound.core.display import Display
 from voidbound.core.lighting import Lighting
 from voidbound.core.timing import FIXED_DT, FixedStepClock
+from voidbound.progression.run import Run
 from voidbound.ui.hud import PlayerHUD
 from voidbound.world.world import build_world
 
@@ -29,9 +30,11 @@ def run() -> None:
         pygame.display.set_caption(settings.WINDOW_TITLE)
         simulation = FixedStepClock()
         clock = pygame.time.Clock()
-        world = build_world(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
-        player = world.player
-        camera = Camera(screen.get_size(), world.current.bounds)
+        session = Run(
+            build_world(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
+        )
+        player = session.player
+        camera = Camera(screen.get_size(), session.world.current.bounds)
         marker = pygame.Rect(0, 0, player.size, player.size)
 
         while True:
@@ -43,7 +46,7 @@ def run() -> None:
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                     return
 
-            room = world.current
+            room = session.world.current
             bounds, walls = room.bounds, room.walls
             direction = movement_input()
             for _ in range(simulation.advance(elapsed_ms)):
