@@ -1,7 +1,27 @@
 # VOIDBOUND
 
-VOIDBOUND is a top-down action roguelike built with Python and Pygame.
-The current prototype opens a resizable 1280 x 720 window with a movable purple square.
+A real-time action roguelike for Windows, built with Python and Pygame.
+Play as a scavenger exploring a decaying industrial arcology. The goal for
+Phase 1 is a procedurally generated dungeon where cramped maintenance tunnels
+open onto vast machinery bays and catwalks cross deep shafts.
+
+## Playable today
+
+Explore a handcrafted, torchlit arena. Move around pillars and broken walls
+while five enemies pursue you and attack at close range. The camera follows
+the player and the HUD displays current health.
+
+The prototype uses top-down tiles and placeholder characters. The second room
+exists in code but has no playable entrance yet. You can evade enemies, but
+player attacks and dashing are still planned. At zero HP, close and relaunch
+the game to restart.
+
+## Project guide
+
+- [Project scope](PROJECT_SCOPE.md) covers the industrial art direction and Phase 1 goals.
+- [Architecture](ARCHITECTURE.md) explains current systems and planned changes.
+- [Roadmap](ROADMAP.md) lists the development sequence and playable checkpoints.
+- [Agent guide](AGENTS.md) records the repository workflow for coding assistants.
 
 ## Run the game on Windows
 
@@ -48,7 +68,8 @@ target frame rate or colours. Restart the game to apply changes.
 ## Development checks
 
 Run this block from the project root to select the local Python interpreter
-and run the four checks used by pull requests targeting `main`.
+and run the four checks locally. GitHub Actions runs them on pull requests
+targeting `main` and on pushes to `main`, including merges.
 
 ```powershell
 $python = ".\.venv\Scripts\python.exe"
