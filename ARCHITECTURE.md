@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-[main.py](main.py) starts the loop in [core/game.py](src/voidbound/core/game.py).
+By default, [main.py](main.py) starts the loop in [core/game.py](src/voidbound/core/game.py).
 All package paths below are relative to `src/voidbound/`.
 
 | Area | Current responsibilities |
@@ -31,6 +31,27 @@ torch positions together on first use. The renderer caches them by tilemap
 identity across room visits. Weak keys allow a discarded map's cache entry
 to expire. Layouts are static after creation. Replace the map to change the
 layout. Walls still share the floor surface until the depth-ordering work.
+
+### Showcase and migration
+
+`main.py --showcase` starts [bay.py](src/voidbound/showcase/bay.py).
+Its [projection](src/voidbound/showcase/projection.py) maps a 512 x 512
+movement area to four corners in a single painted scene. The bilinear
+mapping accounts for different slopes at the near and far edges.
+[BayView](src/voidbound/showcase/view.py) draws the animated scavenger,
+camera view, lights, dust and sector label on a 1280 x 720 canvas.
+
+Keep that walkthrough available for comparison throughout migration.
+
+1. Introduce a reusable projection for the main game. Define the two
+   diagonal tile axes once and share the forward and inverse transforms
+   between rendering and input. Keep the painted deck constants in the demo.
+2. Integrate screen-relative steering with the existing player and collision
+   system. Let the renderer select directional walk and sprint frames.
+3. Follow the projected player smoothly and clamp against projected scene
+   bounds. Compare framing at platform edges and in fullscreen.
+4. Centralise asset loading and caching. Assemble a playable bay from
+   modular pieces before introducing procedural layouts.
 
 ## Target ownership
 
@@ -69,14 +90,14 @@ The R shortcut, inventory, restart flow and permanent profiles are planned.
   input for zero or more simulation ticks. Draw once per frame and advance
   lighting using elapsed frame time. Future one-shot actions such as dash
   should queue until the next tick and fire once.
-- `states/` controls transitions from MENU to PLAYING, then GAME_OVER on
+- The planned `states/` package will control transitions from MENU to PLAYING, then GAME_OVER on
   death. Restart creates a new run. Only PLAYING advances the dungeon.
 - Keep combat, movement timers and AI in simulation time. The camera and
   visual effects may interpolate between updates without moving hitboxes.
 
 ## World generation
 
-`world/generator.py` takes a seed and generation settings. Use a local
+The planned `world/generator.py` will take a seed and generation settings. Use a local
 random generator so cosmetic choices cannot alter the layout. Place rooms
 of varying sizes, reserve a large bay, connect entrances with walkable
 corridors and catwalks, then choose valid spawns.
@@ -88,22 +109,28 @@ fails. Record the seed for reproducing failures.
 
 ## Rendering and coordinate spaces
 
-Keep placement and generation on a square grid. Convert tiles to world
-pixels for movement, collision and draw anchors. Convert world positions
-to internal canvas coordinates through the camera. Only the display
-scales the finished canvas to the physical window.
+Keep generation on a square grid and resolve collisions in world pixels.
+Project each world position onto the diagonal floor, subtract the projected
+camera origin, then scale the completed canvas for display. For instance,
+moving one tile along either world axis should move the anchor down the
+screen, with one axis moving left and the other right.
 
-For example, a pillar at tile (5, 4) with 32-pixel tiles occupies a
-32×32 footprint beginning at (160, 128). Its bottom edge is at y = 160.
-A 96-pixel sprite anchored to that edge begins at y = 64. The extra
-artwork above the base never enlarges the collision rectangle.
+For input, normalise the held direction in screen space and apply the walk
+or sprint speed for one tick. Invert that projected step to get a world
+displacement. Resolve each world axis against solids. Project the actual
+displacement back to determine facing and distance travelled for animation.
+A blocked player stays idle even while Shift is held.
+
+Anchor tall artwork at its projected base. A taller pillar can cover more
+of the screen while retaining the same collision footprint and depth key.
 
 ### Planned frame order
 
 1. Draw the distant shaft layer at a fraction of camera speed.
 2. Draw cached floor sections, grates, markings and ground shadows.
 3. Combine visible structures and entities in one draw list. Sort by
-   footprint `rect.bottom` with stable tie-breaking. Cull using artwork
+   the projected Y coordinate of each footprint base with stable
+   tie-breaking. Cull using artwork
    bounds so a tall wall remains visible when its base is off screen.
 4. Fade an overlapping structure when the player is behind it. Apply
    opacity per draw without modifying shared artwork.

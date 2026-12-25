@@ -19,8 +19,12 @@
 - Use Python with type hints, Pygame and Ruff. Keep changes readable and
   introduce modules as their responsibilities become necessary.
 - Reuse working systems. Avoid new dependencies without a concrete need.
+- Keep `main.py --showcase` available as the visual and movement reference.
+  Build reusable projection and assets independently of the painted bay.
+- Interpret movement relative to the screen. Preserve consistent diagonal
+  speed and use actual movement for facing and animation.
 - Keep movement and collision in world coordinates. Base collision and
-  depth ordering on footprints. Keep visual height, camera transforms
+  depth ordering on footprints. Sort by projected foot position. Keep visual height, camera transforms
   and display scaling in rendering code.
 - Keep run progress independent of layout generation. New generation
   logic should be deterministic for a supplied seed.
