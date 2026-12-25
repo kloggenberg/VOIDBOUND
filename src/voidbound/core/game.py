@@ -4,6 +4,7 @@ from voidbound.core import settings
 from voidbound.core.camera import Camera
 from voidbound.core.display import Display
 from voidbound.entities.player import Player
+from voidbound.ui.hud import PlayerHUD
 from voidbound.world.dungeon import build_dungeon
 
 
@@ -19,7 +20,9 @@ def movement_input() -> pygame.Vector2:
 def run() -> None:
     pygame.display.init()
     try:
+        pygame.font.init()
         display = Display()
+        hud = PlayerHUD()
         screen = display.canvas
         pygame.display.set_caption(settings.WINDOW_TITLE)
         clock = pygame.time.Clock()
@@ -48,6 +51,7 @@ def run() -> None:
             screen.blit(terrain, (0, 0), camera.viewport)
             marker.center = camera.world_to_screen(player.position)
             pygame.draw.rect(screen, settings.PLAYER_COLOR, marker)
+            hud.draw(screen, player)
             display.present()
     finally:
         pygame.quit()
