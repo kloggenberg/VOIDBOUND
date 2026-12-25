@@ -1,3 +1,5 @@
+"""Check direct enemy movement and health outside AI control."""
+
 import pygame
 import pytest
 
@@ -7,6 +9,7 @@ from voidbound.entities.enemy import Enemy, EnemyState
 @pytest.mark.parametrize("fps", [30, 60, 144])
 @pytest.mark.parametrize("direction", [(0, 0), (1, 0), (-1, 1)])
 def test_distance_after_one_second(fps: int, direction: tuple[int, int]) -> None:
+    """Compare one second of travel across frame rates and input directions."""
     bounds = pygame.Rect(0, 0, 960, 540)
     enemy = Enemy(pygame.Vector2(bounds.center))
     for _ in range(fps):
@@ -17,6 +20,7 @@ def test_distance_after_one_second(fps: int, direction: tuple[int, int]) -> None
 
 
 def test_enemy_stays_visible() -> None:
+    """Clamp the entire hitbox inside the room at opposite corners."""
     bounds = pygame.Rect(0, 0, 100, 100)
     enemy = Enemy(pygame.Vector2(bounds.center))
     enemy.move(pygame.Vector2(-1, -1), 1, bounds)
@@ -26,6 +30,7 @@ def test_enemy_stays_visible() -> None:
 
 
 def test_idle_enemy_keeps_last_facing_direction() -> None:
+    """Preserve the last normalised heading when input stops."""
     bounds = pygame.Rect(0, 0, 960, 540)
     enemy = Enemy(pygame.Vector2(bounds.center))
     assert enemy.state == EnemyState.IDLE
@@ -37,6 +42,7 @@ def test_idle_enemy_keeps_last_facing_direction() -> None:
 
 
 def test_damage_protection_expires_while_moving() -> None:
+    """Ignore a second hit until the protection timer expires."""
     bounds = pygame.Rect(0, 0, 960, 540)
     enemy = Enemy(
         pygame.Vector2(bounds.center), max_health=100, invulnerability_duration=0.5
@@ -53,6 +59,7 @@ def test_damage_protection_expires_while_moving() -> None:
 
 
 def test_healing_respects_max_health() -> None:
+    """Limit healing to the configured maximum HP."""
     enemy = Enemy(pygame.Vector2(), max_health=50)
     enemy.take_damage(20)
     enemy.heal(5)
@@ -62,6 +69,7 @@ def test_healing_respects_max_health() -> None:
 
 
 def test_dead_enemy_requires_respawn() -> None:
+    """Require an explicit respawn before movement or healing can resume."""
     bounds = pygame.Rect(0, 0, 960, 540)
     enemy = Enemy(pygame.Vector2(bounds.center))
     enemy.take_damage(999)

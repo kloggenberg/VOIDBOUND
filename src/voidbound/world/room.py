@@ -1,10 +1,27 @@
+"""Define the rectangular room shell and its default spawn location."""
+
 from voidbound.world.tilemap import Tile, TileMap
 
 
 class Room:
-    """A rectangular room with a one-tile wall around its floor."""
+    """Enclose a floor grid in a one-tile perimeter wall.
+
+    Attributes:
+        tilemap: Room layout indexed by row and then column.
+        player_spawn: Centre of the chosen floor tile in room-local pixels.
+    """
 
     def __init__(self, columns: int, rows: int, tile_size: int) -> None:
+        """Build an empty room with space for at least one interior tile.
+
+        Args:
+            columns: Width in tiles.
+            rows: Height in tiles.
+            tile_size: Positive side length of each tile in pixels.
+
+        Raises:
+            ValueError: Either dimension is below three or tile size is invalid.
+        """
         if columns < 3 or rows < 3:
             raise ValueError("A room needs at least 3 columns and 3 rows")
 

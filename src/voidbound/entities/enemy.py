@@ -1,3 +1,5 @@
+"""Handle enemy movement, player detection and close-range attacks."""
+
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -8,6 +10,8 @@ from voidbound.systems.collision import resolve_walls
 
 
 class EnemyState(StrEnum):
+    """Distinguish direct movement, AI actions, injury and death."""
+
     IDLE = "idle"
     MOVING = "moving"
     CHASE = "chase"
@@ -18,6 +22,24 @@ class EnemyState(StrEnum):
 
 @dataclass
 class Enemy:
+    """Represent a room-local enemy with independent attack and damage timers.
+
+    Attributes:
+        position: Centre of the square hitbox in world pixels.
+        speed: Travel speed in pixels per second.
+        size: Hitbox side length in pixels.
+        max_health: Starting health and upper limit for healing.
+        health: Remaining hit points. Zero means dead.
+        facing: Last nonzero direction of movement or aim, normalised.
+        invulnerability_duration: Protection time in seconds after a nonlethal hit.
+        invulnerability_remaining: Seconds before another hit can land.
+        detection_radius: Euclidean pursuit range in pixels.
+        attack_damage: Hit points requested per strike.
+        attack_range: Maximum centre separation on each axis in pixels.
+        attack_cooldown: Seconds between attack attempts.
+        attack_remaining: Seconds until the next attack is available.
+    """
+
     position: pygame.Vector2
     speed: float = 120.0  # Pixels per second
     size: int = 24
@@ -36,10 +58,12 @@ class Enemy:
     _moving: bool = field(init=False, default=False)
 
     def __post_init__(self) -> None:
+        """Initialise health, facing and behaviour flags at the supplied position."""
         self.respawn(self.position)
 
     @property
     def state(self) -> EnemyState:
+        """Report death or injury before attack, chase and movement states."""
         if self.health == 0:
             return EnemyState.DEAD
         if self.invulnerability_remaining > 0:
@@ -51,6 +75,11 @@ class Enemy:
         return EnemyState.MOVING if self._moving else EnemyState.IDLE
 
     def take_damage(self, amount: int) -> None:
+        """Apply positive damage to a living, vulnerable character.
+
+        Args:
+            amount: Hit points to subtract, clamped at zero remaining health.
+        """
         if amount <= 0 or self.health == 0 or self.invulnerability_remaining > 0:
             return
         self.health = max(0, self.health - amount)
@@ -58,10 +87,20 @@ class Enemy:
             self.invulnerability_remaining = self.invulnerability_duration
 
     def heal(self, amount: int) -> None:
+        """Restore health up to the maximum without reviving the dead.
+
+        Args:
+            amount: Hit points to restore. Nonpositive values are ignored.
+        """
         if amount > 0 and self.health > 0:
             self.health = min(self.max_health, self.health + amount)
 
     def respawn(self, position: pygame.Vector2) -> None:
+        """Restore full health, reset combat and movement state and face down.
+
+        Args:
+            position: World-space spawn centre copied into a new vector.
+        """
         self.position = position.copy()
         self.health = self.max_health
         self.attack_remaining = 0.0
@@ -78,7 +117,17 @@ class Enemy:
         bounds: pygame.Rect,
         walls: tuple[pygame.Rect, ...],
     ) -> None:
-        """Attack in melee range, otherwise use normal pursuit."""
+        """Choose melee or pursuit and advance the attack timer once.
+
+        A solid tile across the line between centres blocks a strike. Each
+        attempt consumes the cooldown even if the player is invulnerable.
+
+        Args:
+            player: Target in the same room.
+            dt: Elapsed simulation time in seconds.
+            bounds: Outer limits of the room in world pixels.
+            walls: Solid rectangles that block movement.
+        """
         self.attack_remaining = max(0.0, self.attack_remaining - dt)
         delta = player.position - self.position
         # Match the square hitboxes so diagonal contact is always in reach.
@@ -96,6 +145,7 @@ class Enemy:
         if delta.length_squared():
             self.facing = delta.normalize()
         self._attacking = True
+        # Treat tiny floating-point remainders as an expired cooldown.
         if self.attack_remaining <= 1e-9 and not self.invulnerability_remaining:
             player.take_damage(self.attack_damage)
             self.attack_remaining = self.attack_cooldown
@@ -107,7 +157,17 @@ class Enemy:
         bounds: pygame.Rect,
         walls: tuple[pygame.Rect, ...],
     ) -> None:
-        """Chase a living player within range, stopping at hitbox contact."""
+        """Approach a living target directly until the square hitboxes touch.
+
+        Detection uses radial distance. Contact uses the larger axis gap.
+        Walls can block direct pursuit because this step does no pathfinding.
+
+        Args:
+            player: Target in the same room.
+            dt: Elapsed simulation time in seconds.
+            bounds: Outer limits of the room in world pixels.
+            walls: Solid rectangles that block movement.
+        """
         self._attacking = False
         self.invulnerability_remaining = max(0.0, self.invulnerability_remaining - dt)
         delta = player.position - self.position
@@ -130,10 +190,24 @@ class Enemy:
         self._chasing = True
 
     def update(self, direction: pygame.Vector2, dt: float, bounds: pygame.Rect) -> None:
+        """Advance hit protection and move directly within room bounds.
+
+        Args:
+            direction: Movement input, or a zero vector to remain still.
+            dt: Elapsed simulation time in seconds.
+            bounds: Outer limits of the room in world pixels.
+        """
         self.invulnerability_remaining = max(0.0, self.invulnerability_remaining - dt)
         self.move(direction, dt, bounds)
 
     def move(self, direction: pygame.Vector2, dt: float, bounds: pygame.Rect) -> None:
+        """Clear AI actions and move using only the outer room bounds.
+
+        Args:
+            direction: Movement input, or a zero vector to remain still.
+            dt: Elapsed simulation time in seconds.
+            bounds: Outer limits of the room in world pixels.
+        """
         self._chasing = False
         self._attacking = False
         self._advance(direction, self.speed * dt, bounds, ())
@@ -145,6 +219,14 @@ class Enemy:
         bounds: pygame.Rect,
         walls: tuple[pygame.Rect, ...],
     ) -> None:
+        """Apply a distance along a normalised heading and resolve collision.
+
+        Args:
+            direction: Heading to follow, or zero to retain the current facing.
+            travel: Desired displacement length in pixels.
+            bounds: Outer room rectangle.
+            walls: Solid rectangles that block movement.
+        """
         if self.health == 0:
             return
         previous = self.position.copy()

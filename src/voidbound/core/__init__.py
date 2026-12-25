@@ -1,1 +1,1 @@
-"""Game loop and window management."""
+"""Coordinate input, simulation timing, camera transforms and display scaling."""
