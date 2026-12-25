@@ -1,0 +1,110 @@
+# VOIDBOUND architecture
+
+## Current implementation
+
+[main.py](main.py) starts the loop in [core/game.py](src/voidbound/core/game.py).
+All package paths below are relative to `src/voidbound/`.
+
+| Area | Current responsibilities |
+| --- | --- |
+| `core/` | Input, variable delta time, camera, display scaling, lighting and frame composition |
+| `entities/` | Player movement, health and invulnerability, enemy pursuit and attacks |
+| `systems/collision.py` | Axis-separated movement against solid rectangles |
+| `world/` | Room layouts, tiles, decorations, spawns and active room management |
+| `ui/hud.py` | Screen-space player health display |
+
+Today, [World](src/voidbound/world/world.py) constructs the player and keeps
+a dictionary of rooms. Each `RoomState` holds the room, enemies, rendered
+terrain, lights, bounds and solid rectangles. Only the active room updates.
+The terrain is drawn as a single cached surface, so actors always appear
+above the walls. Two changes unlock the redesign. Move player ownership
+into a run, then separate terrain data from drawing.
+
+## Target ownership
+
+The following packages and types are proposed. Introduce each when its
+[roadmap](ROADMAP.md) branch needs it.
+
+| Owner | Holds | Lifetime |
+| --- | --- | --- |
+| Game | Display, input, clock and current state | Application |
+| Profile, later | Permanent unlocks and town progress | Across runs |
+| Run | Player, temporary upgrades, inventory, seed and current world | One attempt |
+| World | Sectors, rooms, connections and active location | One generated layout |
+| Room state | Tiles, spawn points, local enemies and environmental state | Until the layout is replaced |
+| Renderer | Camera, artwork, light masks and cached terrain | Rebuildable from world data |
+
+### Lifecycle
+
+| Action | Preserve | Replace or update |
+| --- | --- | --- |
+| Enter another room | Player, health, run inventory and visited rooms | Active room, entry position and camera bounds |
+| Regenerate with R | Player instance, health, inventory and run progress | Layout seed, world, spawns and map-dependent render caches |
+| Restart after death | Settings and future profile | Entire run, including player and world |
+
+The first refactor introduces `progression/run.py`. Move player construction
+and placement out of `World`. Let the world expose valid spawn locations.
+The run picks the destination, positions the existing player and updates the
+active location. Only a new run should initialise a fresh player. Defer
+profile storage until there is permanent progress to save.
+
+## Simulation and state transitions
+
+- `core/timing.py` accumulates elapsed seconds. Consume one fixed
+  `dt = 1 / 60` per simulation tick and render once per display frame.
+  Limit catch-up after a long pause. Keep interpolation out of collision math.
+- Poll window events every frame. Apply held movement each tick and consume
+  one-shot actions such as dash or regeneration once per press.
+- `states/` controls transitions from MENU to PLAYING, then GAME_OVER on
+  death. Restart creates a new run. Only PLAYING advances the dungeon.
+- Keep combat, movement timers and AI in simulation time. The camera and
+  visual effects may interpolate between updates without moving hitboxes.
+
+## World generation
+
+`world/generator.py` takes a seed and generation settings. Use a local
+random generator so cosmetic choices cannot alter the layout. Place rooms
+of varying sizes, reserve a large bay, connect entrances with walkable
+corridors and catwalks, then choose valid spawns.
+
+Validate the player footprint and flood-fill from the start to every
+required destination. Reject disconnected layouts before exposing them
+to gameplay. Bound retries and keep the previous world if regeneration
+fails. Record the seed for reproducing failures.
+
+## Rendering and coordinate spaces
+
+Keep placement and generation on a square grid. Convert tiles to world
+pixels for movement, collision and draw anchors. Convert world positions
+to internal canvas coordinates through the camera. Only the display
+scales the finished canvas to the physical window.
+
+For example, a pillar at tile (5, 4) with 32-pixel tiles occupies a
+32×32 footprint beginning at (160, 128). Its bottom edge is at y = 160.
+A 96-pixel sprite anchored to that edge begins at y = 64. The extra
+artwork above the base never enlarges the collision rectangle.
+
+### Planned frame order
+
+1. Draw the distant shaft layer at a fraction of camera speed.
+2. Draw cached floor sections, grates, markings and ground shadows.
+3. Combine visible structures and entities in one draw list. Sort by
+   footprint `rect.bottom` with stable tie-breaking. Cull using artwork
+   bounds so a tall wall remains visible when its base is off screen.
+4. Fade an overlapping structure when the player is behind it. Apply
+   opacity per draw without modifying shared artwork.
+5. Composite overhead details, particles, lighting and emissive highlights.
+6. Draw HUD text in canvas coordinates, then scale and present.
+
+Move drawing into `rendering/` incrementally. Keep static floor caches
+separate from sortable walls. Let the renderer resolve a tile or entity
+identifier to a surface and anchor so replacing procedural artwork with
+sprite sheets leaves the simulation unchanged. Profile the representative
+sector before adding rendering dependencies or more complex caching.
+
+## Verification
+
+Cover lifecycle boundaries, reproducible generation, connectivity, combat
+timers and collision with pytest. Use small rendering checks for draw order,
+occlusion and camera offsets. Review readability, depth, motion and frame
+time manually in the playable sector. See the [README](README.md) for commands.
