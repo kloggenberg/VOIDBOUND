@@ -5,6 +5,7 @@ from voidbound.core.camera import Camera
 from voidbound.core.display import Display
 from voidbound.entities.player import Player
 from voidbound.world.dungeon import build_dungeon
+from voidbound.world.spawning import spawn_enemies
 
 
 def movement_input() -> pygame.Vector2:
@@ -31,6 +32,7 @@ def run() -> None:
         camera = Camera(screen.get_size(), bounds)
         walls = room.tilemap.wall_rects(bounds.topleft)
         player = Player(pygame.Vector2(room.player_spawn))
+        enemies = spawn_enemies(room)
         marker = pygame.Rect(0, 0, player.size, player.size)
 
         while True:
@@ -46,6 +48,10 @@ def run() -> None:
             camera.follow(player.position)
             screen.fill(settings.BACKGROUND_COLOR)
             screen.blit(terrain, (0, 0), camera.viewport)
+            for enemy in enemies:
+                enemy_rect = pygame.Rect(0, 0, enemy.size, enemy.size)
+                enemy_rect.center = camera.world_to_screen(enemy.position)
+                pygame.draw.rect(screen, settings.ENEMY_COLOR, enemy_rect)
             marker.center = camera.world_to_screen(player.position)
             pygame.draw.rect(screen, settings.PLAYER_COLOR, marker)
             display.present()
