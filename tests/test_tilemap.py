@@ -1,3 +1,5 @@
+"""Check tile dimensions, artwork coordinates and collision stability."""
+
 import pygame
 import pytest
 
@@ -8,6 +10,7 @@ from voidbound.world.tilemap import Tile, TileMap
 
 @pytest.mark.parametrize("size", [1, 16, 32])
 def test_render_uses_tile_size_and_row_column_order(size: int) -> None:
+    """Distinguish an asymmetric wall placement from its transpose."""
     grid = TileMap(5, 4, size)
     grid.tiles[1][2] = Tile.WALL
     surface = render_terrain(grid).surface
@@ -18,11 +21,13 @@ def test_render_uses_tile_size_and_row_column_order(size: int) -> None:
 
 @pytest.mark.parametrize("dimensions", [(0, 4, 32), (5, -1, 32), (5, 4, 0)])
 def test_reject_invalid_dimensions(dimensions: tuple[int, int, int]) -> None:
+    """Reject zero or negative map dimensions and tile sizes."""
     with pytest.raises(ValueError):
         TileMap(*dimensions)
 
 
 def test_decoration_is_repeatable_and_preserves_collision() -> None:
+    """Compare repeated terrain snapshots and check that solids stay fixed."""
     grid = TileMap(8, 8, 32)
     grid.tiles[0][3] = Tile.WALL
     grid.tiles[1][1] = Tile.PILLAR

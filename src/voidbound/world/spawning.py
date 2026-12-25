@@ -1,3 +1,5 @@
+"""Place enemies at fixed landmarks in the handcrafted arena."""
+
 import pygame
 
 from voidbound.entities.enemy import Enemy
@@ -6,7 +8,18 @@ from voidbound.world.tilemap import Tile
 
 
 def spawn_enemies(room: Room) -> list[Enemy]:
-    """Place one sentry near the arena and four in the outer galleries."""
+    """Place one enemy near the arena centre and four in the outer galleries.
+
+    Args:
+        room: Completed arena with solid tiles and a player spawn.
+
+    Returns:
+        New enemies positioned at floor tile centres in world pixels.
+
+    Raises:
+        ValueError: A location is outside the floor, coincides with the player spawn
+            or cannot fit the enemy hitbox.
+    """
     tiles = room.tilemap.tiles
     size = room.tilemap.tile_size
     columns, rows = len(tiles[0]), len(tiles)

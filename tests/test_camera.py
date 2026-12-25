@@ -1,3 +1,5 @@
+"""Check projection and camera limits in world space."""
+
 import pygame
 import pytest
 
@@ -5,6 +7,7 @@ from voidbound.core.camera import Camera
 
 
 def test_camera_tracks_fractional_position_without_moving_player() -> None:
+    """Round the viewport centre without losing subpixel simulation precision."""
     camera = Camera((640, 360), pygame.Rect(0, 0, 1280, 768))
     position = pygame.Vector2(656.75, 400.25)
     camera.follow(position)
@@ -26,6 +29,7 @@ def test_camera_tracks_fractional_position_without_moving_player() -> None:
 def test_camera_stays_inside_room(
     target: tuple[int, int], origin: tuple[int, int]
 ) -> None:
+    """Keep corners and edges in view as the player reaches the perimeter."""
     bounds = pygame.Rect(0, 0, 1280, 768)
     camera = Camera((640, 360), bounds)
     player = pygame.Vector2(target)

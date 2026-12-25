@@ -1,3 +1,5 @@
+"""Resolve square entity movement against axis-aligned world geometry."""
+
 from math import ceil
 
 import pygame
@@ -9,7 +11,17 @@ def resolve_walls(
     size: int,
     walls: tuple[pygame.Rect, ...],
 ) -> None:
-    """Adjust the target in place, sliding along solid tiles."""
+    """Clip a proposed move in place and allow sliding along obstacles.
+
+    Resolve X first, then test Y with the corrected X position. Touching
+    edges are allowed so a character can move parallel to a wall.
+
+    Args:
+        start: Original centre in world pixels, outside solid tiles.
+        target: Proposed centre. Receives the resolved position in place.
+        size: Positive side length of the square hitbox in pixels.
+        walls: Solid rectangles in the same coordinate space.
+    """
     if not walls or start == target:
         return
 
@@ -27,6 +39,7 @@ def resolve_walls(
             if wall.left - half < target.x < wall.right + half:
                 target.x = wall.left - half if step.x > 0 else wall.right + half
 
+        # Use the resolved X position so diagonal motion can slide along a wall.
         target.y += step.y
         for wall in walls:
             if target.x + half <= wall.left or target.x - half >= wall.right:

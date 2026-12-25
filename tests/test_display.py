@@ -1,3 +1,5 @@
+"""Check the window lifecycle using the headless video driver."""
+
 from collections.abc import Iterator
 
 import pygame
@@ -8,6 +10,11 @@ from voidbound.core.display import Display
 
 @pytest.fixture
 def display(monkeypatch: pytest.MonkeyPatch) -> Iterator[Display]:
+    """Yield a temporary display and release Pygame after each case.
+
+    Args:
+        monkeypatch: Fixture that isolates the SDL driver selection.
+    """
     monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
     pygame.display.init()
     try:
@@ -28,6 +35,7 @@ def display(monkeypatch: pytest.MonkeyPatch) -> Iterator[Display]:
 def test_pixel_scaling(
     display: Display, size: tuple[int, int], scale: int, offset: tuple[int, int]
 ) -> None:
+    """Check pixel boundaries and black margins at several window sizes."""
     display.window = pygame.display.set_mode(size, pygame.RESIZABLE)
     display.canvas.fill("white")
     display.canvas.set_at((0, 0), "red")
@@ -41,6 +49,7 @@ def test_pixel_scaling(
 
 
 def test_toggle_restores_resized_window(display: Display) -> None:
+    """Restore the pre-fullscreen dimensions after the second toggle."""
     display.window = pygame.display.set_mode((900, 600), pygame.RESIZABLE)
     toggle = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F11)
     display.handle_event(toggle)
@@ -53,6 +62,7 @@ def test_toggle_restores_resized_window(display: Display) -> None:
 
 
 def test_minimum_window_size(display: Display) -> None:
+    """Enforce the canvas width without changing an already valid height."""
     display.window = pygame.display.set_mode((500, 400), pygame.RESIZABLE)
     display.handle_event(pygame.event.Event(pygame.WINDOWRESIZED))
     assert display.window.get_size() == (640, 400)

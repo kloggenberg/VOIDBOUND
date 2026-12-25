@@ -1,3 +1,5 @@
+"""Check rendering boundaries across frames and layout changes."""
+
 from unittest.mock import patch
 
 import pygame
@@ -10,6 +12,7 @@ from voidbound.world.world import build_world
 
 
 def test_terrain_is_cached_per_map_and_rebuilt_for_a_new_world() -> None:
+    """Reuse visited terrain and rebuild it for a distinct map of the same size."""
     pygame.font.init()
     try:
         renderer = Renderer(pygame.Surface(settings.INTERNAL_SIZE))
@@ -34,6 +37,7 @@ def test_terrain_is_cached_per_map_and_rebuilt_for_a_new_world() -> None:
 
 
 def test_drawing_leaves_simulation_unchanged() -> None:
+    """Ensure a render frame cannot advance combat timers or move the player."""
     pygame.font.init()
     try:
         session = Run(build_world(40, 24, 32))

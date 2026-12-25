@@ -1,3 +1,5 @@
+"""Track player health, facing and collision-aware movement."""
+
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -7,6 +9,8 @@ from voidbound.systems.collision import resolve_walls
 
 
 class PlayerState(StrEnum):
+    """Describe the player condition used by gameplay and presentation."""
+
     IDLE = "idle"
     MOVING = "moving"
     HURT = "hurt"
@@ -15,6 +19,19 @@ class PlayerState(StrEnum):
 
 @dataclass
 class Player:
+    """Represent the character owned by the current run.
+
+    Attributes:
+        position: Centre of the square hitbox in world pixels.
+        speed: Travel speed in pixels per second.
+        size: Hitbox side length in pixels.
+        max_health: Starting health and upper limit for healing.
+        health: Remaining hit points. Zero means dead.
+        facing: Last nonzero direction of movement or aim, normalised.
+        invulnerability_duration: Protection time in seconds after a nonlethal hit.
+        invulnerability_remaining: Seconds before another hit can land.
+    """
+
     position: pygame.Vector2
     speed: float = 240.0  # Pixels per second
     size: int = 24
@@ -26,10 +43,12 @@ class Player:
     _moving: bool = field(init=False, default=False)
 
     def __post_init__(self) -> None:
+        """Initialise derived fields through the same reset used for respawning."""
         self.respawn(self.position)
 
     @property
     def state(self) -> PlayerState:
+        """Report death first, then hit protection, then actual movement."""
         if self.health == 0:
             return PlayerState.DEAD
         if self.invulnerability_remaining > 0:
@@ -37,6 +56,11 @@ class Player:
         return PlayerState.MOVING if self._moving else PlayerState.IDLE
 
     def take_damage(self, amount: int) -> None:
+        """Apply positive damage to a living, vulnerable character.
+
+        Args:
+            amount: Hit points to subtract, clamped at zero remaining health.
+        """
         if amount <= 0 or self.health == 0 or self.invulnerability_remaining > 0:
             return
         self.health = max(0, self.health - amount)
@@ -44,10 +68,20 @@ class Player:
             self.invulnerability_remaining = self.invulnerability_duration
 
     def heal(self, amount: int) -> None:
+        """Restore health up to the maximum without reviving the dead.
+
+        Args:
+            amount: Hit points to restore. Nonpositive values are ignored.
+        """
         if amount > 0 and self.health > 0:
             self.health = min(self.max_health, self.health + amount)
 
     def respawn(self, position: pygame.Vector2) -> None:
+        """Restore full health, reset combat and movement state and face down.
+
+        Args:
+            position: World-space spawn centre copied into a new vector.
+        """
         self.position = position.copy()
         self.health = self.max_health
         self.facing = pygame.Vector2(0, 1)
@@ -61,6 +95,14 @@ class Player:
         bounds: pygame.Rect,
         walls: tuple[pygame.Rect, ...] = (),
     ) -> None:
+        """Advance hit protection and process one movement tick.
+
+        Args:
+            direction: Movement input, or a zero vector to remain still.
+            dt: Elapsed simulation time in seconds.
+            bounds: Outer limits of the room in world pixels.
+            walls: Solid rectangles that block movement.
+        """
         self.invulnerability_remaining = max(0.0, self.invulnerability_remaining - dt)
         self.move(direction, dt, bounds, walls)
 
@@ -71,6 +113,17 @@ class Player:
         bounds: pygame.Rect,
         walls: tuple[pygame.Rect, ...] = (),
     ) -> None:
+        """Move at constant speed and resolve bounds and walls.
+
+        Facing follows input even when a wall blocks travel. Movement state
+        depends on the final displacement.
+
+        Args:
+            direction: Movement input, or a zero vector to remain still.
+            dt: Elapsed simulation time in seconds.
+            bounds: Outer limits of the room in world pixels.
+            walls: Solid rectangles that block movement.
+        """
         if self.health == 0:
             return
         previous = self.position.copy()
