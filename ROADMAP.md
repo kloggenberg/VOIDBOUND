@@ -6,30 +6,26 @@ the proposed order of work and do not imply that a feature has shipped.
 
 ## Existing foundation
 
-The prototype has a resizable display, camera, static arena, wall collision,
-enemy pursuit and attacks, health HUD, room management, decorative tiles
-and dynamic lighting. See the [README](README.md) for current controls.
+Sector 03 is the default game. Build on its projected deck, animated
+scavenger, sprint, smooth camera, lighting and fullscreen presentation.
+The original arena remains accessible through `--arena` for checking
+collision, enemy pursuit, attacks, health and room management.
 
-The separate [Sector 03 showcase](README.md#industrial-showcase) establishes
-the projected view, eight-direction animation, sprint and camera feel.
-Keep it playable as a reference while migrating the main game. The existing
-run state, fixed-step loop and renderer form the starting point.
-
-## A. Bring showcase movement into gameplay
+## A. Extract reusable systems from Sector 03
 
 | Order | Branch | Deliverable |
 | --- | --- | --- |
-| 01 | `docs/updated-project-vision` | Record the approved direction and migration plan |
-| 02 | `refactor/projection-system` | Reusable grid projection and inverse screen-relative steering |
-| 03 | `refactor/character-system` | Scavenger facing, walk and Shift sprint with world collision |
-| 04 | `refactor/camera-system` | Smooth tracking and clamping in projected coordinates |
+| 01 | `refactor/showcase-foundation` | Launch Sector 03 by default and retain arena access |
+| 02 | `refactor/character-system` | Extract the existing scavenger, facing and walk and sprint animations |
+| 03 | `refactor/projection-system` | Generalise the deck projection and inverse steering |
+| 04 | `refactor/camera-system` | Extract smooth tracking and clamping |
 | 05 | `feat/asset-manager` | Shared loading and caching for sprites and modular artwork |
 
 **Checkpoint**
 
-Compare all eight headings against the showcase. Walk and sprint along
-walls, stop against a corner and toggle fullscreen near the room edge.
-Check that enemy pursuit, damage and the health HUD still work.
+Walk and sprint in all eight directions. Stop against the platform edges
+and toggle fullscreen. Check that animation, camera framing, lighting and
+movement still match the approved bay.
 
 ## B. Build a modular industrial sector
 

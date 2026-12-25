@@ -19,8 +19,9 @@
 - Use Python with type hints, Pygame and Ruff. Keep changes readable and
   introduce modules as their responsibilities become necessary.
 - Reuse working systems. Avoid new dependencies without a concrete need.
-- Keep `main.py --showcase` available as the visual and movement reference.
-  Build reusable projection and assets independently of the painted bay.
+- Build on the Sector 03 experience launched by `main.py`. Preserve its
+  visuals and movement as systems are extracted. Keep `--showcase` as an
+  alias and use `--arena` to check the original combat prototype.
 - Interpret movement relative to the screen. Preserve consistent diagonal
   speed and use actual movement for facing and animation.
 - Keep movement and collision in world coordinates. Base collision and

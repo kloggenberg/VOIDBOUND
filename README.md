@@ -5,42 +5,15 @@ Play as a scavenger exploring a decaying industrial arcology. The goal for
 Phase 1 is a procedurally generated dungeon where cramped maintenance tunnels
 open onto vast machinery bays and catwalks cross deep shafts.
 
-The [Sector 03 showcase](#industrial-showcase) sets the visual and movement
-direction for VOIDBOUND. The main game still runs the original arena while
-we bring the projected view, animated scavenger and sprint into gameplay.
-
-## Playable today
-
-Explore a handcrafted, torchlit arena. Move around pillars and broken walls
-while five enemies pursue you and attack at close range. The camera follows
-the player and the HUD displays current health.
-
-The prototype uses top-down tiles and placeholder characters. The second room
-exists in code but has no playable entrance yet. You can evade enemies, but
-player attacks and dashing are still planned. At zero HP, close and relaunch
-the game to restart.
-
 ## Industrial showcase
 
-Run the optional Sector 03 walkthrough with the same interpreter you use
-for the regular game. From the project root in PowerShell, run
+Launch [the game](#launch-the-game) to explore Sector 03, Coolant Rib A.
+This industrial bay is the foundation for future development. Walk or
+sprint to the four edges of the deck to see the camera follow the scavenger.
 
-```powershell
-$python = ".\.venv\Scripts\python.exe"
-if (-not (Test-Path $python)) { $python = ".\.venv\tools\python.exe" }
-& $python main.py --showcase
-```
-
-Move with WASD or the arrow keys. Hold either Shift key to sprint at 1.6×
-walking speed and release it to walk. Toggle fullscreen with F11 and quit
-with Escape. The 1280 x 720 showcase canvas scales to fit the window or fullscreen
-display. Borders appear only when the aspect ratio differs from 16:9.
-Try diagonal movement, then walk to the four platform edges to see the camera follow and check how the sprite reads against the
-floor and walls. Run without `--showcase` to return to the original game.
-
-This art prototype maps a square movement area onto one painted platform.
-The scavenger animates separately. Machinery is part of the backdrop.
-Combat, procedural layouts and foreground occlusion are outside this demo.
+The deck is a single painted platform. The scavenger, lighting and dust
+animate independently. Machinery is part of the backdrop. Combat, procedural
+layouts and foreground occlusion are still planned for Sector 03.
 See [artwork provenance and prompts](SHOWCASE_ART.md).
 
 ## Project guide
@@ -83,14 +56,19 @@ run this instead
 | Control | Action |
 | --- | --- |
 | WASD or arrow keys | Move in eight directions |
+| Hold either Shift key | Sprint at 1.6 times walking speed in Sector 03 |
 | F11 | Toggle fullscreen |
 | Escape or window close button | Quit |
 
-The regular game renders at 640 x 360 and scales in whole-number steps. Black borders
-fill any extra space. The minimum window size is 640 x 360.
+The 1280 x 720 canvas scales proportionally to fit the display. Borders
+appear when the aspect ratio differs from 16:9.
 
-Edit `src/voidbound/core/settings.py` to change the window size, title,
-target frame rate or colours. Restart the game to apply changes.
+### Launch options
+
+- `main.py` and `main.py --showcase` both open Sector 03.
+- `main.py --arena` opens the original 640 x 360 combat prototype. Five
+  enemies pursue and attack the player. Evade them using the movement
+  controls above. Relaunch after death to restart.
 
 ## Development checks
 
