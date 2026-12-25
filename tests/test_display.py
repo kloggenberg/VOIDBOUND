@@ -66,3 +66,33 @@ def test_minimum_window_size(display: Display) -> None:
     display.window = pygame.display.set_mode((500, 400), pygame.RESIZABLE)
     display.handle_event(pygame.event.Event(pygame.WINDOWRESIZED))
     assert display.window.get_size() == (640, 400)
+
+
+@pytest.mark.parametrize(
+    "size,expected",
+    [
+        ((1920, 1080), (0, 0, 1920, 1080)),
+        ((1920, 1200), (0, 60, 1920, 1080)),
+        ((2560, 1080), (320, 0, 1920, 1080)),
+    ],
+)
+def test_showcase_fits_screen(
+    display: Display, size: tuple[int, int], expected: tuple[int, int, int, int]
+) -> None:
+    """Fill a 16:9 screen and centre the complete frame on other displays."""
+    display.canvas = pygame.Surface((1280, 720))
+    display.integer_scale = False
+    display.window = pygame.display.set_mode(size, pygame.RESIZABLE)
+    display.canvas.fill("white")
+    display.present()
+    area = pygame.Rect(expected)
+    for point in (area.topleft, (area.right - 1, area.bottom - 1)):
+        assert display.window.get_at(point) == pygame.Color("white")
+    if area.left:
+        assert display.window.get_at((area.left - 1, area.centery)) == pygame.Color(
+            "black"
+        )
+    if area.top:
+        assert display.window.get_at((area.centerx, area.top - 1)) == pygame.Color(
+            "black"
+        )

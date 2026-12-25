@@ -16,6 +16,30 @@ exists in code but has no playable entrance yet. You can evade enemies, but
 player attacks and dashing are still planned. At zero HP, close and relaunch
 the game to restart.
 
+## Industrial showcase
+
+Run the optional Sector 03 walkthrough with the same interpreter you use
+for the regular game. From the project root in PowerShell, run
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+if (-not (Test-Path $python)) { $python = ".\.venv\tools\python.exe" }
+& $python main.py --showcase
+```
+
+Move with WASD or the arrow keys. Hold either Shift key to sprint at 1.6×
+walking speed and release it to walk. Toggle fullscreen with F11 and quit
+with Escape. The 1280 x 720 showcase canvas scales to fit the window or fullscreen
+display. Borders appear only when the aspect ratio differs from 16:9.
+Walk to the four platform
+edges to see the camera follow and check how the sprite reads against the
+floor and walls. Run without `--showcase` to return to the original game.
+
+This art prototype maps a square movement area onto one painted platform.
+The scavenger animates separately. Machinery is part of the backdrop.
+Combat, procedural layouts and foreground occlusion are outside this demo.
+See [artwork provenance and prompts](SHOWCASE_ART.md).
+
 ## Project guide
 
 - [Project scope](PROJECT_SCOPE.md) covers the industrial art direction and Phase 1 goals.
