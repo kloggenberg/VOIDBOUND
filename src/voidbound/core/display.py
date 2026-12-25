@@ -15,12 +15,23 @@ class Display:
         fullscreen: Whether the desktop display mode is active.
     """
 
-    def __init__(self) -> None:
-        """Open the resizable window and allocate the internal canvas."""
+    def __init__(
+        self,
+        canvas_size: tuple[int, int] = settings.INTERNAL_SIZE,
+        *,
+        integer_scale: bool = True,
+    ) -> None:
+        """Open the resizable window and allocate the internal canvas.
+
+        Args:
+            canvas_size: Drawing resolution before scaling to the physical window.
+            integer_scale: Restrict enlargement to whole multiples for pixel art.
+        """
+        self.integer_scale = integer_scale
         self.window_size = settings.WINDOW_SIZE
         self.fullscreen = False
         self.window = pygame.display.set_mode(self.window_size, pygame.RESIZABLE)
-        self.canvas = pygame.Surface(settings.INTERNAL_SIZE)
+        self.canvas = pygame.Surface(canvas_size)
 
     def handle_event(self, event: pygame.event.Event) -> None:
         """Toggle fullscreen on F11 and enforce the minimum window size.
@@ -45,7 +56,7 @@ class Display:
         elif event.type == pygame.WINDOWRESIZED and not self.fullscreen:
             # Pygame resizes the window surface automatically.
             width, height = self.window.get_size()
-            minimum = settings.INTERNAL_SIZE
+            minimum = self.canvas.get_size()
             if width < minimum[0] or height < minimum[1]:
                 size = max(width, minimum[0]), max(height, minimum[1])
                 self.window = pygame.display.set_mode(size, pygame.RESIZABLE)
@@ -53,18 +64,17 @@ class Display:
     def present(self) -> None:
         """Scale and centre the canvas, clear unused space and flip the display.
 
-        Choose the largest integer scale that fits both axes. A smaller
-        display falls back to proportional downscaling to keep the frame visible.
+        Fit the whole canvas when fractional scaling is enabled or the
+        display is smaller than the internal resolution.
         """
         width, height = self.window.get_size()
         w, h = self.canvas.get_size()
-        scale = max(1, min(width // w, height // h))
-        target = pygame.Rect(0, 0, w * scale, h * scale)
-        if width < w or height < h:
-            # Fit unusually small displays or a transient resize frame.
-            ratio = min(width / w, height / h)
-            target.size = int(w * ratio), int(h * ratio)
-        target.center = self.window.get_rect().center
+        scale = min(width // w, height // h)
+        if self.integer_scale and scale >= 1:
+            target = pygame.Rect(0, 0, w * scale, h * scale)
+            target.center = self.window.get_rect().center
+        else:
+            target = self.canvas.get_rect().fit(self.window.get_rect())
         self.window.fill("black")
         if target.width and target.height:
             pygame.transform.scale(

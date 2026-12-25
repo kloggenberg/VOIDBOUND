@@ -30,3 +30,6 @@ files = ["main.py", "src"]
 disallow_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
+
+[tool.setuptools.package-data]
+"voidbound.showcase" = ["*.png"]
