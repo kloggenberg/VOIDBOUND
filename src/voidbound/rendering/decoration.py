@@ -6,6 +6,15 @@ from voidbound.core import settings
 
 
 def floor_tile(variant: int) -> pygame.Surface:
+    """Draw a stone floor with a deterministic surface detail.
+
+    Args:
+        variant: 1 and 2 select cracks, 3 rubble and 4 a rune. Other values use plain
+            stone.
+
+    Returns:
+        A new 32 by 32 pixel floor surface.
+    """
     tile = pygame.Surface((32, 32))
     tile.fill(settings.FLOOR_COLOR)
     tile.fill("#39334b", (2, 0, 27, 1))
@@ -36,6 +45,14 @@ def floor_tile(variant: int) -> pygame.Surface:
 
 
 def wall_tile(torch: bool) -> pygame.Surface:
+    """Draw masonry with an optional lit sconce.
+
+    Args:
+        torch: Include a flame and mounting bracket when true.
+
+    Returns:
+        A new 32 by 32 pixel wall surface.
+    """
     tile = pygame.Surface((32, 32))
     tile.fill(settings.WALL_COLOR)
     tile.fill("#94849e", (1, 1, 30, 2))
@@ -58,6 +75,11 @@ def wall_tile(torch: bool) -> pygame.Surface:
 
 
 def pillar_tile() -> pygame.Surface:
+    """Draw the carved pillar and its central crystal.
+
+    Returns:
+        A new 32 by 32 pixel pillar surface.
+    """
     tile = pygame.Surface((32, 32))
     tile.fill("#251f34")
     tile.fill("#655671", (2, 3, 28, 27))

@@ -1,3 +1,5 @@
+"""Check pursuit independently of melee damage."""
+
 import pygame
 import pytest
 
@@ -8,6 +10,7 @@ BOUNDS = pygame.Rect(0, 0, 640, 360)
 
 
 def test_chase_starts_and_stops_at_detection_radius() -> None:
+    """Use radial distance to start pursuit and disengage beyond detection."""
     enemy = Enemy(pygame.Vector2(100, 100), detection_radius=100)
     player = Player(pygame.Vector2(200, 100))
     enemy.pursue(player, 0.25, BOUNDS, ())
@@ -21,6 +24,7 @@ def test_chase_starts_and_stops_at_detection_radius() -> None:
 
 @pytest.mark.parametrize("y", [100, 200])
 def test_pursuit_stops_at_contact_without_damage(y: int) -> None:
+    """Stop at axis or corner contact even when a step would overshoot."""
     enemy = Enemy(pygame.Vector2(100, 100))
     player = Player(pygame.Vector2(200, y))
     enemy.pursue(player, 2, BOUNDS, ())
@@ -31,6 +35,7 @@ def test_pursuit_stops_at_contact_without_damage(y: int) -> None:
 
 
 def test_pursuit_respects_solid_tiles() -> None:
+    """Block a long pursuit step at the near side of a solid tile."""
     enemy = Enemy(pygame.Vector2(100, 100))
     player = Player(pygame.Vector2(240, 100))
     enemy.pursue(player, 2, BOUNDS, (pygame.Rect(160, 96, 32, 32),))
@@ -38,6 +43,7 @@ def test_pursuit_respects_solid_tiles() -> None:
 
 
 def test_dead_enemy_cannot_chase() -> None:
+    """Keep a defeated enemy stationary even with a nearby target."""
     enemy = Enemy(pygame.Vector2(100, 100))
     enemy.take_damage(enemy.health)
     enemy.pursue(Player(pygame.Vector2(200, 100)), 1, BOUNDS, ())

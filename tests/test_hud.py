@@ -1,3 +1,5 @@
+"""Check the health display against changes in player state."""
+
 import pygame
 
 from voidbound.entities.player import Player
@@ -5,6 +7,7 @@ from voidbound.ui.hud import HEALTH_COLOR, TRACK_COLOR, PlayerHUD
 
 
 def test_health_bar_tracks_damage_healing_and_respawn() -> None:
+    """Compare filled bar width to the current fraction of maximum health."""
     pygame.font.init()
     try:
         hud = PlayerHUD()
@@ -13,6 +16,7 @@ def test_health_bar_tracks_damage_healing_and_respawn() -> None:
         bar = hud.bar
 
         def filled_pixels() -> int:
+            """Redraw the panel and count health-coloured pixels across its centre."""
             hud.draw(screen, player)
             return sum(
                 screen.get_at((x, bar.centery)) == pygame.Color(HEALTH_COLOR)

@@ -1,3 +1,5 @@
+"""Check valid and obstructed enemy placements in the arena."""
+
 import pygame
 import pytest
 
@@ -8,6 +10,7 @@ from voidbound.world.tilemap import Tile
 
 
 def test_spawn_five_enemies_clear_of_obstacles_and_player() -> None:
+    """Require distinct hitboxes clear of solid tiles and the player."""
     room = build_dungeon(40, 24, 32)
     player = Player(pygame.Vector2(room.player_spawn))
     occupied = list(room.tilemap.wall_rects((0, 0)))
@@ -25,6 +28,7 @@ def test_spawn_five_enemies_clear_of_obstacles_and_player() -> None:
 
 @pytest.mark.parametrize("obstacle", [Tile.PILLAR, Tile.WALL])
 def test_blocked_enemy_spawn_is_rejected(obstacle: Tile) -> None:
+    """Reject a predefined position occupied by a wall or pillar."""
     room = build_dungeon(40, 24, 32)
     room.tilemap.tiles[6][6] = obstacle
     with pytest.raises(ValueError, match="floor tile"):

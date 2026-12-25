@@ -1,3 +1,5 @@
+"""Exercise the main loop with a headless display and controlled frame times."""
+
 from unittest.mock import patch
 
 import pygame
@@ -16,10 +18,12 @@ from voidbound.core import game, settings
 def test_window_draws_player_and_closes(
     monkeypatch: pytest.MonkeyPatch, exit_event: pygame.event.Event
 ) -> None:
+    """Capture one rendered frame before handling either supported exit event."""
     monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
     frames = []
 
     def capture_frame() -> None:
+        """Copy the canvas presented to the window before shutdown."""
         frames.append(pygame.display.get_surface().copy())
 
     with (
@@ -42,6 +46,7 @@ def test_window_draws_player_and_closes(
 def test_game_updates_simulation_independently_of_rendering(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Count simulation ticks and presentations separately across uneven frames."""
     monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
     quit_event = pygame.event.Event(pygame.QUIT)
     with (
