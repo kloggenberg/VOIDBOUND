@@ -8,6 +8,7 @@ from voidbound.core import settings
 class Tile(Enum):
     FLOOR = auto()
     WALL = auto()
+    PILLAR = auto()
 
 
 class TileMap:
@@ -27,7 +28,7 @@ class TileMap:
             pygame.Rect(left + x * size, top + y * size, size, size)
             for y, row in enumerate(self.tiles)
             for x, tile in enumerate(row)
-            if tile is Tile.WALL
+            if tile in (Tile.WALL, Tile.PILLAR)
         )
 
     def render(self) -> pygame.Surface:
@@ -35,7 +36,11 @@ class TileMap:
         size = self.tile_size
         surface = pygame.Surface((len(self.tiles[0]) * size, len(self.tiles) * size))
         surface.fill(settings.BACKGROUND_COLOR)
-        colors = {Tile.FLOOR: settings.FLOOR_COLOR, Tile.WALL: settings.WALL_COLOR}
+        colors = {
+            Tile.FLOOR: settings.FLOOR_COLOR,
+            Tile.WALL: settings.WALL_COLOR,
+            Tile.PILLAR: settings.PILLAR_COLOR,
+        }
         for y, row in enumerate(self.tiles):
             for x, tile in enumerate(row):
                 rect = pygame.Rect(x * size, y * size, size, size)
