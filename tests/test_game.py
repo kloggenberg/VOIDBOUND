@@ -23,9 +23,11 @@ def test_window_draws_player_and_closes(
         frames.append(pygame.display.get_surface().copy())
 
     with (
+        patch("pygame.time.Clock") as clock,
         patch("pygame.event.get", side_effect=[[], [exit_event]]),
         patch("pygame.display.flip", side_effect=capture_frame),
     ):
+        clock.return_value.tick.return_value = 16
         game.run()
 
     assert not pygame.display.get_init()
