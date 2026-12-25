@@ -5,6 +5,10 @@ Play as a scavenger exploring a decaying industrial arcology. The goal for
 Phase 1 is a procedurally generated dungeon where cramped maintenance tunnels
 open onto vast machinery bays and catwalks cross deep shafts.
 
+The [Sector 03 showcase](#industrial-showcase) sets the visual and movement
+direction for VOIDBOUND. The main game still runs the original arena while
+we bring the projected view, animated scavenger and sprint into gameplay.
+
 ## Playable today
 
 Explore a handcrafted, torchlit arena. Move around pillars and broken walls
@@ -31,8 +35,7 @@ Move with WASD or the arrow keys. Hold either Shift key to sprint at 1.6×
 walking speed and release it to walk. Toggle fullscreen with F11 and quit
 with Escape. The 1280 x 720 showcase canvas scales to fit the window or fullscreen
 display. Borders appear only when the aspect ratio differs from 16:9.
-Walk to the four platform
-edges to see the camera follow and check how the sprite reads against the
+Try diagonal movement, then walk to the four platform edges to see the camera follow and check how the sprite reads against the
 floor and walls. Run without `--showcase` to return to the original game.
 
 This art prototype maps a square movement area onto one painted platform.
@@ -83,7 +86,7 @@ run this instead
 | F11 | Toggle fullscreen |
 | Escape or window close button | Quit |
 
-The game renders at 640 x 360 and scales in whole-number steps. Black borders
+The regular game renders at 640 x 360 and scales in whole-number steps. Black borders
 fill any extra space. The minimum window size is 640 x 360.
 
 Edit `src/voidbound/core/settings.py` to change the window size, title,

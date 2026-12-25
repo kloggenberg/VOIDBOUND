@@ -24,13 +24,19 @@ These operations must remain distinct as equipment and upgrades arrive.
 
 ## Art direction
 
-Use a 3/4 top-down oblique view. Keep the square grid aligned with the
-screen axes. Show height through visible south-facing walls, silhouettes and
-overlap. Avoid diamond-shaped isometric tiles and flat overhead wall blocks.
+Use the [Sector 03 walkthrough](README.md#industrial-showcase) as the visual
+reference. Look down across a diamond-shaped deck with both grid axes running
+diagonally on screen. Build the floor from reusable slabs, grates and edge
+pieces so a generated sector can share the character of the painted bay.
+
+The scavenger should look small beside a turbine yet remain easy to follow.
+Keep the orange helmet, cyan visor, red scarf and backpack legible from all
+eight directions. Frame warm pools of light with teal growth, coral fronds
+and cool blue shafts.
 
 - Draw wall fronts two to three tiles tall. Expose structural ribs, pipes,
   caution stripes, vents and leaking grates on the surfaces facing the player.
-- Sort actors and tall structures by the bottom of their footprints. Fade a
+- Sort actors and tall structures by the projected depth of their footprints. Fade a
   foreground obstruction while it hides the scavenger.
 - Contrast narrow maintenance corridors with open bays. Place tiny crates,
   guardrails and landing markings near oversized beams and machinery.
@@ -52,20 +58,22 @@ overlap. Avoid diamond-shaped isometric tiles and flat overhead wall blocks.
 | Electric cyan | `#39E5EF` | Controls and telemetry |
 | Abyss blue | `#101C29` | Distant shaft interiors |
 
-Aim for a colourful 32-bit pixel-art look. Start with runtime-generated
-artwork and replace individual assets with sprite sheets as they become
-available. Keep 640×360 as the initial internal resolution. Compare 480×270
-during the first sector review before changing that default.
+Use detailed pixel art with clear silhouettes and animated sprite sheets.
+Match the showcase at a reference canvas of 1280 x 720. Check readability
+in windowed and fullscreen play as the main renderer migrates.
 
 ## Phase 1 acceptance criteria
 
 - The game supports `MENU`, `PLAYING` and `GAME_OVER`, including restart.
 - Simulation runs at a fixed 60 Hz. Target 60 FPS on typical desktop hardware.
-- WASD and arrow keys move in eight directions. Axis-separated collision
+- WASD and arrows move relative to the screen at consistent speed across
+  eight headings. Hold either Shift key to sprint at 1.6 times walking speed.
+  Match facing and gait to movement. Return to idle when fully blocked.
+- Axis-separated collision
   prevents entering solids. Dash respects walls, has a cooldown and grants
   brief invulnerability.
 - The camera follows smoothly, stays inside world bounds and keeps the
-  same field of view across window sizes. Pixel art scales in integer steps.
+  same field of view across window sizes. Preserve the canvas aspect ratio.
 - Each generated layout has varied rooms, at least one large bay, catwalk
   connections and safe spawns. All required areas are reachable.
 - A seed reproduces the layout and spawn placement. R requests a fresh
