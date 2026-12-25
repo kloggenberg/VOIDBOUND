@@ -1,7 +1,4 @@
-import pygame
-
 from voidbound.entities.enemy import Enemy
-from voidbound.entities.player import Player
 from voidbound.world.dungeon import build_dungeon
 from voidbound.world.room import Room
 from voidbound.world.spawning import spawn_enemies
@@ -23,12 +20,6 @@ class World:
     def __init__(self, rooms: dict[str, RoomState], start: str) -> None:
         self.rooms = rooms
         self.current = rooms[start]
-        self.player = Player(pygame.Vector2(self.current.room.player_spawn))
-
-    def enter_room(self, name: str) -> None:
-        """Move to the destination spawn without resetting player health."""
-        self.current = self.rooms[name]
-        self.player.position.update(self.current.room.player_spawn)
 
 
 def build_world(columns: int, rows: int, tile_size: int) -> World:
