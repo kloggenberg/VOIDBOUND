@@ -31,6 +31,19 @@ class TileMap:
             if tile in (Tile.WALL, Tile.PILLAR)
         )
 
+    def has_torch(self, x: int, y: int) -> bool:
+        return self.tiles[y][x] is Tile.WALL and (x + 3 * y) % 7 == 3
+
+    def torch_centers(self) -> list[tuple[int, int]]:
+        """Locate the flames, ten pixels down on the original 32px artwork."""
+        size = self.tile_size
+        return [
+            (x * size + size // 2, y * size + 10 * size // 32)
+            for y, row in enumerate(self.tiles)
+            for x in range(len(row))
+            if self.has_torch(x, y)
+        ]
+
     def render(self) -> pygame.Surface:
         """Render a snapshot for reuse until the tiles change."""
         size = self.tile_size
@@ -49,7 +62,7 @@ class TileMap:
                     variant = (x * 17 + y * 31 + x * y * 7 + x * x + y * y) % 19
                     image = floors[variant] if variant < len(floors) else floors[0]
                 elif tile is Tile.WALL:
-                    image = walls[1] if (x + 3 * y) % 7 == 3 else walls[0]
+                    image = walls[1] if self.has_torch(x, y) else walls[0]
                 else:
                     image = pillar
                 surface.blit(image, (x * size, y * size))
