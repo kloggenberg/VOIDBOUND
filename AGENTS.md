@@ -34,8 +34,8 @@
 - Use Ruff to format touched Python files and check linting. Keep formatting
   changes scoped to the task. The [README](README.md) covers both Windows
   interpreter layouts.
-- CI runs Build, Tests, Lint and Formatting on PRs targeting main and on
-  pushes to main. Report only checks actually run or confirmed.
+- CI runs build, tests with coverage, lint, formatting, documentation,
+  typing and security checks on PRs targeting main and pushes to main. Report only checks actually run or confirmed.
 - For playable changes, provide a short manual check and mention visible
   limitations. Leave manual PR checkboxes open until the user confirms
   those behaviours.
