@@ -45,6 +45,8 @@ def run() -> None:
                     return
 
             player.update(movement_input(), dt, bounds, walls)
+            for enemy in enemies:
+                enemy.pursue(player, dt, bounds, walls)
             camera.follow(player.position)
             screen.fill(settings.BACKGROUND_COLOR)
             screen.blit(terrain, (0, 0), camera.viewport)
