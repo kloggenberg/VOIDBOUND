@@ -33,4 +33,4 @@ def test_interior_obstacles_are_visible_and_solid() -> None:
     for x, y, color in [(13, 8, settings.PILLAR_COLOR), (8, 6, settings.WALL_COLOR)]:
         rect = pygame.Rect(x * 32, y * 32, 32, 32)
         assert rect in walls
-        assert terrain.get_at(rect.center) == pygame.Color(color)
+        assert terrain.get_at((rect.left + 3, rect.top + 8)) == pygame.Color(color)

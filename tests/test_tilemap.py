@@ -19,3 +19,16 @@ def test_render_uses_tile_size_and_row_column_order(size: int) -> None:
 def test_reject_invalid_dimensions(dimensions: tuple[int, int, int]) -> None:
     with pytest.raises(ValueError):
         TileMap(*dimensions)
+
+
+def test_decoration_is_repeatable_and_preserves_collision() -> None:
+    grid = TileMap(8, 8, 32)
+    grid.tiles[0][3] = Tile.WALL
+    grid.tiles[1][1] = Tile.PILLAR
+    walls = grid.wall_rects((0, 0))
+    first = grid.render()
+    second = grid.render()
+    assert pygame.image.tobytes(first, "RGB") == pygame.image.tobytes(second, "RGB")
+    assert grid.wall_rects((0, 0)) == walls
+    assert first.get_at((3 * 32 + 16, 12)) == pygame.Color("#ffe497")
+    assert first.get_at((32 + 15, 32 + 14)) == pygame.Color("#f0dfff")
