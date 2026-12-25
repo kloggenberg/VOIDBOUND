@@ -2,6 +2,7 @@ import pygame
 import pytest
 
 from voidbound.core import settings
+from voidbound.rendering.tiles import render_terrain
 from voidbound.world.tilemap import Tile, TileMap
 
 
@@ -9,7 +10,7 @@ from voidbound.world.tilemap import Tile, TileMap
 def test_render_uses_tile_size_and_row_column_order(size: int) -> None:
     grid = TileMap(5, 4, size)
     grid.tiles[1][2] = Tile.WALL
-    surface = grid.render()
+    surface = render_terrain(grid).surface
     assert surface.get_size() == (5 * size, 4 * size)
     assert surface.get_at((2 * size, size)) == pygame.Color(settings.WALL_COLOR)
     assert surface.get_at((size, 2 * size)) == pygame.Color(settings.FLOOR_COLOR)
@@ -26,8 +27,8 @@ def test_decoration_is_repeatable_and_preserves_collision() -> None:
     grid.tiles[0][3] = Tile.WALL
     grid.tiles[1][1] = Tile.PILLAR
     walls = grid.wall_rects((0, 0))
-    first = grid.render()
-    second = grid.render()
+    first = render_terrain(grid).surface
+    second = render_terrain(grid).surface
     assert pygame.image.tobytes(first, "RGB") == pygame.image.tobytes(second, "RGB")
     assert grid.wall_rects((0, 0)) == walls
     assert first.get_at((3 * 32 + 16, 12)) == pygame.Color("#ffe497")

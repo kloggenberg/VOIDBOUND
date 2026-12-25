@@ -7,19 +7,30 @@ All package paths below are relative to `src/voidbound/`.
 
 | Area | Current responsibilities |
 | --- | --- |
-| `core/` | Input, fixed-step simulation, camera, display scaling, lighting and frame composition |
+| `core/` | Input, fixed-step simulation, camera and display scaling |
 | `entities/` | Player movement, health and invulnerability, enemy pursuit and attacks |
 | `systems/collision.py` | Axis-separated movement against solid rectangles |
 | `progression/run.py` | Player creation, room entry and world replacement |
-| `world/` | Room layouts, tiles, decorations, spawns and active room management |
+| `world/` | Room layouts, tiles, spawns and active room management |
+| `rendering/` | Terrain artwork, decoration, lighting and frame composition |
 | `ui/hud.py` | Screen-space player health display |
 
 [Run](src/voidbound/progression/run.py) owns the player and the current
 [World](src/voidbound/world/world.py). Each world tracks its rooms and
-active location. Each `RoomState` holds the room, enemies, rendered terrain,
-lights, bounds and solid rectangles. Only the active room updates.
-Terrain is still drawn as a single cached surface, so actors appear above
-walls until the rendering refactor.
+active location. Each `RoomState` holds the room, enemies, bounds and solid
+rectangles. Bounds come from grid dimensions, so world construction needs
+no rendered surfaces. Only the active room updates.
+
+[Renderer](src/voidbound/rendering/renderer.py) draws once per frame after
+simulation ticks. It follows the player, draws terrain, applies lighting,
+draws enemies and the player, then draws the HUD. Display scaling and
+presentation remain in `core/display.py`.
+
+[Terrain rendering](src/voidbound/rendering/tiles.py) builds artwork and
+torch positions together on first use. The renderer caches them by tilemap
+identity across room visits. Weak keys allow a discarded map's cache entry
+to expire. Layouts are static after creation. Replace the map to change the
+layout. Walls still share the floor surface until the depth-ordering work.
 
 ## Target ownership
 
@@ -99,7 +110,7 @@ artwork above the base never enlarges the collision rectangle.
 5. Composite overhead details, particles, lighting and emissive highlights.
 6. Draw HUD text in canvas coordinates, then scale and present.
 
-Move drawing into `rendering/` incrementally. Keep static floor caches
+For depth ordering, keep static floor caches
 separate from sortable walls. Let the renderer resolve a tile or entity
 identifier to a surface and anchor so replacing procedural artwork with
 sprite sheets leaves the simulation unchanged. Profile the representative

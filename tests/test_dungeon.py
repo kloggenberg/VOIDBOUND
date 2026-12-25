@@ -1,6 +1,7 @@
 import pygame
 
 from voidbound.core import settings
+from voidbound.rendering.tiles import render_terrain
 from voidbound.world.dungeon import build_dungeon
 from voidbound.world.tilemap import Tile
 
@@ -28,7 +29,7 @@ def test_all_floor_tiles_reachable_from_spawn() -> None:
 
 def test_interior_obstacles_are_visible_and_solid() -> None:
     grid = build_dungeon(40, 24, 32).tilemap
-    terrain = grid.render()
+    terrain = render_terrain(grid).surface
     walls = grid.wall_rects((0, 0))
     for x, y, color in [(13, 8, settings.PILLAR_COLOR), (8, 6, settings.WALL_COLOR)]:
         rect = pygame.Rect(x * 32, y * 32, 32, 32)

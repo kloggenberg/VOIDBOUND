@@ -1,12 +1,10 @@
 import pygame
 
 from voidbound.core import settings
-from voidbound.core.camera import Camera
 from voidbound.core.display import Display
-from voidbound.core.lighting import Lighting
 from voidbound.core.timing import FIXED_DT, FixedStepClock
 from voidbound.progression.run import Run
-from voidbound.ui.hud import PlayerHUD
+from voidbound.rendering.renderer import Renderer
 from voidbound.world.world import build_world
 
 
@@ -24,9 +22,7 @@ def run() -> None:
     try:
         pygame.font.init()
         display = Display()
-        hud = PlayerHUD()
-        screen = display.canvas
-        lighting = Lighting(screen.get_size())
+        renderer = Renderer(display.canvas)
         pygame.display.set_caption(settings.WINDOW_TITLE)
         simulation = FixedStepClock()
         clock = pygame.time.Clock()
@@ -34,8 +30,6 @@ def run() -> None:
             build_world(settings.MAP_COLUMNS, settings.MAP_ROWS, settings.TILE_SIZE)
         )
         player = session.player
-        camera = Camera(screen.get_size(), session.world.current.bounds)
-        marker = pygame.Rect(0, 0, player.size, player.size)
 
         while True:
             elapsed_ms = clock.tick(settings.TARGET_FPS)
@@ -54,21 +48,7 @@ def run() -> None:
                 for enemy in room.enemies:
                     enemy.update_ai(player, FIXED_DT, bounds, walls)
 
-            camera.bounds = bounds
-            camera.follow(player.position)
-            screen.fill(settings.BACKGROUND_COLOR)
-            screen.blit(room.terrain, (0, 0), camera.viewport)
-            player_center = camera.world_to_screen(player.position)
-            lighting.apply(
-                screen, camera.viewport, player_center, room.torches, elapsed_ms / 1000
-            )
-            for enemy in room.enemies:
-                enemy_rect = pygame.Rect(0, 0, enemy.size, enemy.size)
-                enemy_rect.center = camera.world_to_screen(enemy.position)
-                pygame.draw.rect(screen, settings.ENEMY_COLOR, enemy_rect)
-            marker.center = player_center
-            pygame.draw.rect(screen, settings.PLAYER_COLOR, marker)
-            hud.draw(screen, player)
+            renderer.draw(session, elapsed_ms / 1000)
             display.present()
     finally:
         pygame.quit()

@@ -14,7 +14,7 @@ def test_revisiting_preserves_player_and_enemy_state() -> None:
     arena.enemies[0].take_damage(5)
     run.enter_room("chamber")
     assert world.current.enemies == []
-    assert world.current.terrain is not arena.terrain
+    assert world.current.room.tilemap is not arena.room.tilemap
     assert len(world.current.walls) < len(arena.walls)
     run.enter_room("arena")
     assert world.current is arena
