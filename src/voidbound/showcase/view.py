@@ -1,10 +1,11 @@
 """Draw the turbine bay and animated scavenger at the showcase resolution."""
 
-from math import exp, sin
+from math import sin
 from pathlib import Path
 
 import pygame
 
+from voidbound.core.camera import Camera
 from voidbound.rendering.character import CharacterSprite
 from voidbound.rendering.lighting import _glow
 from voidbound.showcase.projection import ART_SIZE, project
@@ -37,7 +38,9 @@ class BayView:
         )
         self.glows = [_glow(106, (i, i // 2, i // 8)) for i in range(14, 56, 5)]
         self.tag = _sector_tag()
-        self.offset = pygame.Vector2(128, 52)
+        self.camera = Camera(
+            canvas.get_size(), self.backdrop.get_rect(), origin=(128, 52)
+        )
         self.time = 0.0
 
     def _atmosphere(self, viewport: pygame.Rect) -> None:
@@ -60,18 +63,10 @@ class BayView:
         """Follow the player, keeping the background edges outside the window."""
         self.time += dt
         feet = project(position)
-        target = self.canvas.get_rect(center=(round(feet.x), round(feet.y) - 55))
-        target.clamp_ip(self.backdrop.get_rect())
-        self.offset += (pygame.Vector2(target.topleft) - self.offset) * (
-            1 - exp(-7 * dt)
-        )
-        viewport = self.canvas.get_rect(
-            topleft=(round(self.offset.x), round(self.offset.y))
-        )
+        self.camera.follow_smoothly(feet, dt, rate=7, look_up=55)
+        viewport = self.camera.viewport
         self.canvas.blit(self.backdrop, (0, 0), viewport)
         self._atmosphere(viewport)
 
-        character.draw(
-            self.canvas, (round(feet.x) - viewport.x, round(feet.y) - viewport.y)
-        )
+        character.draw(self.canvas, self.camera.world_to_screen(feet))
         self.canvas.blit(self.tag, (20, 20))
