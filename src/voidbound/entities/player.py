@@ -6,6 +6,7 @@ from enum import StrEnum
 import pygame
 
 from voidbound.systems.collision import resolve_walls
+from voidbound.systems.weapons import Loadout
 
 
 class PlayerState(StrEnum):
@@ -26,6 +27,7 @@ class Player:
         speed: Travel speed in pixels per second.
         size: Hitbox side length in pixels.
         max_health: Starting health and upper limit for healing.
+        loadout: Equipped weapons and their independent cooldowns.
         health: Remaining hit points. Zero means dead.
         facing: Last normalised movement input.
         aim_dir: Last valid world-space aim, independent of movement.
@@ -39,6 +41,7 @@ class Player:
     max_health: int = 100
     invulnerability_duration: float = 0.5  # Seconds
     health: int = field(init=False)
+    loadout: Loadout = field(init=False)
     facing: pygame.Vector2 = field(init=False)
     aim_dir: pygame.Vector2 = field(init=False)
     invulnerability_remaining: float = field(init=False, default=0.0)
@@ -86,6 +89,7 @@ class Player:
         """
         self.position = position.copy()
         self.health = self.max_health
+        self.loadout = Loadout()
         self.facing = pygame.Vector2(0, 1)
         self.aim_dir = self.facing.copy()
         self.invulnerability_remaining = 0.0
@@ -113,6 +117,7 @@ class Player:
             walls: Solid rectangles that block movement.
         """
         self.invulnerability_remaining = max(0.0, self.invulnerability_remaining - dt)
+        self.loadout.advance(dt)
         self.move(direction, dt, bounds, walls)
 
     def move(

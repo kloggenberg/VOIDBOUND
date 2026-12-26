@@ -38,6 +38,11 @@ short cooldown. A fading cyan trail should make the movement easy to read.
 
 ## Starter pair
 
+The [weapon definitions](src/voidbound/systems/weapons.py) give each player
+both weapons. The Cleaver recovers in 0.35 seconds and the Rivet Gun in
+0.60 seconds. These initial timings are independent and subject to playtesting.
+Attacks, damage and charge transfer are planned for later branches.
+
 | Weapon | Attack | Resource |
 | --- | --- | --- |
 | Coolant Cleaver | Fast directional sweep with a small forward step and knockback | No ammo cost. Confirmed hits restore ranged charge. |
