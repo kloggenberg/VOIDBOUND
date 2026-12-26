@@ -19,13 +19,13 @@ frames and draws the pose and contact shadow. Each fixed tick advances its
 gait using actual projected displacement after collision. Drawing a frame
 leaves the stride unchanged.
 
-[BayView](src/voidbound/showcase/view.py) follows the player and passes the
-character its canvas foot position. It draws the backdrop, lights and dust
-before the character and the sector label afterwards.
-
-Build on this loop. Extract camera
-tracking in stages, preserving the existing movement and framing. Centralise
-asset loading before replacing the painted floor with modular pieces.
+[BayView](src/voidbound/showcase/view.py) gives the shared
+[Camera](src/voidbound/core/camera.py) the projected foot position.
+Sector 03 starts at viewport origin (128, 52) and follows a point 55 pixels
+above the feet. The camera clamps the target to the artwork before smoothing,
+retaining fractional motion between frames. The backdrop, lights, dust and
+character share one rounded viewport. The sector label stays fixed on screen.
+The original arena continues to use instant tracking in world coordinates.
 
 ### Original arena and reusable systems
 

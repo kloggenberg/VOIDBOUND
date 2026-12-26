@@ -1,4 +1,6 @@
-"""Check projection and camera limits in world space."""
+"""Check instant and smooth tracking in room and artwork coordinates."""
+
+from math import log
 
 import pygame
 import pytest
@@ -40,3 +42,36 @@ def test_camera_stays_inside_room(
         target[0] - origin[0],
         target[1] - origin[1],
     )
+
+
+def test_bay_camera_clamps_before_smoothing() -> None:
+    """Move halfway to the clamped corner after one response half-life."""
+    bounds = pygame.Rect(0, 0, 1536, 864)
+    camera = Camera((1280, 720), bounds, origin=(128, 52))
+    feet = pygame.Vector2(1512, 833)
+    camera.follow_smoothly(feet, 0, rate=7, look_up=55)
+    assert camera.viewport.topleft == (128, 52)
+    camera.follow_smoothly(feet, log(2) / 7, rate=7, look_up=55)
+    assert camera.viewport.topleft == (192, 98)
+    camera.follow_smoothly(feet, 10, rate=7, look_up=55)
+    assert camera.viewport.bottomright == bounds.bottomright
+
+
+def test_bay_camera_keeps_framing_across_frame_rates() -> None:
+    """Keep subpixel travel and the original vertical framing at spawn."""
+    feet = pygame.Vector2(768, 468.5)
+    for frames in (1, 60, 144):
+        camera = Camera((1280, 720), pygame.Rect(0, 0, 1536, 864), origin=(128, 52))
+        for _ in range(frames):
+            camera.follow_smoothly(feet, 1 / frames, rate=7, look_up=55)
+        assert camera.viewport.topleft == (128, 53)
+        assert camera.world_to_screen(feet) == (640, 415)
+    assert feet == (768, 468.5)
+
+
+def test_smooth_tracking_resumes_from_instant_position() -> None:
+    """Start easing from the last snap when switching tracking modes."""
+    camera = Camera((100, 80), pygame.Rect(0, 0, 400, 320))
+    camera.follow(pygame.Vector2(250, 140))
+    camera.follow_smoothly(pygame.Vector2(50, 40), log(2), rate=1)
+    assert camera.viewport.topleft == (100, 50)
