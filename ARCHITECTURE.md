@@ -7,8 +7,11 @@ by default. The existing `--showcase` option follows the same path.
 All package paths below are relative to `src/voidbound/`.
 
 The bay uses the shared display, input, fixed-step clock and player.
-[Projection](src/voidbound/showcase/projection.py) maps a 512 x 512
-movement area to four corners in the painted scene. Its bilinear mapping
+[DeckProjection](src/voidbound/core/projection.py) maps room-local positions
+to artwork coordinates before camera translation. Each room supplies its
+world dimensions, top corner, half-width and two vertical spans.
+[Sector 03](src/voidbound/showcase/projection.py) maps a 512 x 512 movement
+area onto the painted bay. Its bilinear mapping
 accounts for different slopes at the near and far edges. Steering converts
 screen-relative steps back to world velocities before player movement.
 [CharacterSprite](src/voidbound/rendering/character.py) loads the scavenger
@@ -20,7 +23,7 @@ leaves the stride unchanged.
 character its canvas foot position. It draws the backdrop, lights and dust
 before the character and the sector label afterwards.
 
-Build on this loop. Extract projection and camera
+Build on this loop. Extract camera
 tracking in stages, preserving the existing movement and framing. Centralise
 asset loading before replacing the painted floor with modular pieces.
 
