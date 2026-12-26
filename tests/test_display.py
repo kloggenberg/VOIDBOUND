@@ -86,6 +86,11 @@ def test_showcase_fits_screen(
     display.canvas.fill("white")
     display.present()
     area = pygame.Rect(expected)
+    assert display.window_to_canvas(area.center) == (640, 360)
+    assert display.window_to_canvas(area.topleft) == (0, 0)
+    assert display.window_to_canvas((area.left - 1, area.centery)) is None
+    assert display.window_to_canvas((area.centerx, area.top - 1)) is None
+    assert display.window_to_canvas(area.bottomright) is None
     for point in (area.topleft, (area.right - 1, area.bottom - 1)):
         assert display.window.get_at(point) == pygame.Color("white")
     if area.left:

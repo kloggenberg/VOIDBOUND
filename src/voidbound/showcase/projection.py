@@ -20,6 +20,11 @@ project = PROJECTION.project
 unproject = PROJECTION.unproject
 
 
+def aim_target(pointer: pygame.Vector2, viewport: pygame.Rect) -> pygame.Vector2:
+    """Undo camera translation before mapping the canvas pointer to the floor."""
+    return unproject(pointer + pygame.Vector2(viewport.topleft))
+
+
 def steering(
     keys: pygame.Vector2,
     position: pygame.Vector2,

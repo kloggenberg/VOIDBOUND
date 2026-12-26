@@ -26,6 +26,16 @@ def _sector_tag() -> pygame.Surface:
     return tag
 
 
+def draw_reticle(canvas: pygame.Surface, pointer: pygame.Vector2) -> None:
+    """Draw four outlined cyan ticks around an unobstructed aim point."""
+    x, y = round(pointer.x), round(pointer.y)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        tick = pygame.Rect(0, 0, 6 if dx else 2, 6 if dy else 2)
+        tick.center = x + dx * 8, y + dy * 8
+        pygame.draw.rect(canvas, "#10232b", tick.inflate(2, 2))
+        pygame.draw.rect(canvas, "#39e5ef", tick)
+
+
 class BayView:
     """Cache artwork and update only presentation state as the player moves."""
 

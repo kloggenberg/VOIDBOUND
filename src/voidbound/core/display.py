@@ -61,12 +61,8 @@ class Display:
                 size = max(width, minimum[0]), max(height, minimum[1])
                 self.window = pygame.display.set_mode(size, pygame.RESIZABLE)
 
-    def present(self) -> None:
-        """Scale and centre the canvas, clear unused space and flip the display.
-
-        Fit the whole canvas when fractional scaling is enabled or the
-        display is smaller than the internal resolution.
-        """
+    def canvas_rect(self) -> pygame.Rect:
+        """Return the window rectangle shared by presentation and pointer input."""
         width, height = self.window.get_size()
         w, h = self.canvas.get_size()
         scale = min(width // w, height // h)
@@ -75,6 +71,21 @@ class Display:
             target.center = self.window.get_rect().center
         else:
             target = self.canvas.get_rect().fit(self.window.get_rect())
+        return target
+
+    def window_to_canvas(self, point: tuple[int, int]) -> pygame.Vector2 | None:
+        """Undo window scaling and ignore pointer positions in the borders."""
+        target = self.canvas_rect()
+        if not target.collidepoint(point):
+            return None
+        return pygame.Vector2(
+            (point[0] - target.left) * self.canvas.get_width() / target.width,
+            (point[1] - target.top) * self.canvas.get_height() / target.height,
+        )
+
+    def present(self) -> None:
+        """Scale and centre the canvas, clear unused space and flip the display."""
+        target = self.canvas_rect()
         self.window.fill("black")
         if target.width and target.height:
             pygame.transform.scale(
