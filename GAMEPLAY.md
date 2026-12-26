@@ -1,7 +1,7 @@
 # VOIDBOUND gameplay design
 
-Sector 03 is the first combat playground. Today the scavenger can walk and
-sprint around the painted bay. This document describes planned gameplay.
+Sector 03 is the first combat playground. Today the scavenger can aim, walk, sprint and
+dash around the painted bay. This document describes planned gameplay.
 See the [README](README.md) for current controls.
 Use the [combat concept sheet and art guide](COMBAT_ART_DIRECTION.md)
 when designing weapon poses, enemy warnings and hit effects.
@@ -23,8 +23,8 @@ Swinging at empty space earns nothing.
 | --- | --- | --- |
 | WASD or arrows | Move in eight screen-relative directions | Playable |
 | Hold either Shift | Sprint at 1.6 times walking speed | Playable |
-| Mouse | Aim independently of movement using a subtle reticle | Planned |
-| Space | Dash along movement, or towards aim while stationary | Proposed binding |
+| Mouse | Aim independently of movement using a subtle reticle | Playable |
+| Space | Dash along movement, or towards aim while stationary | Playable |
 | Left click | Sweep the melee weapon towards the cursor | Proposed binding |
 | Right click | Fire one ranged shot per press | Proposed binding |
 
@@ -33,8 +33,13 @@ Use actual travel for the stride and mouse aim for the weapon. The current
 artwork uses full-body poses. A reticle can establish independent aim first.
 Showing the torso and legs facing different directions may need layered art.
 
-Dash respects solid boundaries, grants brief invulnerability and has a
-short cooldown. A fading cyan trail should make the movement easy to read.
+Press Space once to lock the dash direction. With no movement input, use
+the reticle or the last valid aim if the cursor is outside the canvas.
+The dash stops at deck boundaries and leaves fading cyan silhouettes.
+
+Initial tuning at 60 Hz gives 150 projected pixels over nine ticks, damage
+protection for the first six ticks and 45 ticks between launches. Holding
+Space does not repeat a dash. Shift keeps its usual sprint behaviour.
 
 ## Starter pair
 
