@@ -1,16 +1,15 @@
 """Draw the turbine bay and animated scavenger at the showcase resolution."""
 
 from math import sin
-from pathlib import Path
 
 import pygame
 
 from voidbound.core.camera import Camera
+from voidbound.rendering.assets import AssetManager
 from voidbound.rendering.character import CharacterSprite
 from voidbound.rendering.lighting import _glow
 from voidbound.showcase.projection import ART_SIZE, project
 
-ASSETS = Path(__file__).parent
 # Centres of the four wall lamps in the scaled background.
 LAMPS = ((437, 168), (704, 89), (877, 97), (1178, 192))
 
@@ -30,12 +29,10 @@ def _sector_tag() -> pygame.Surface:
 class BayView:
     """Cache artwork and update only presentation state as the player moves."""
 
-    def __init__(self, canvas: pygame.Surface) -> None:
+    def __init__(self, canvas: pygame.Surface, assets: AssetManager) -> None:
         """Prepare the room after SDL has created the window."""
         self.canvas = canvas
-        self.backdrop = pygame.transform.smoothscale(
-            pygame.image.load(ASSETS / "bay.png").convert(), ART_SIZE
-        )
+        self.backdrop = assets.image("bay.png", alpha=False, size=ART_SIZE)
         self.glows = [_glow(106, (i, i // 2, i // 8)) for i in range(14, 56, 5)]
         self.tag = _sector_tag()
         self.camera = Camera(

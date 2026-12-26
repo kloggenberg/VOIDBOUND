@@ -1,10 +1,8 @@
 """Animate and draw a character at a projected foot position."""
 
-from pathlib import Path
-
 import pygame
 
-Frames = dict[tuple[int, int], pygame.Surface]
+from voidbound.rendering.assets import AssetManager, Frames
 
 
 def facing_index(delta: pygame.Vector2) -> int:
@@ -34,34 +32,6 @@ class Gait:
         self.phase = (self.phase + delta.length() / distance_per_pose) % 4
 
 
-def _sprites(assets: Path, sprinting: bool = False) -> Frames:
-    """Pair the original diagonals with straight front, back and side views."""
-    diagonal = "sprint_diagonal.png" if sprinting else "scavenger.png"
-    cardinal = "sprint_cardinal.png" if sprinting else "cardinal.png"
-    height_px = 110 if sprinting else 116
-    frames = {}
-    for name, angles in ((diagonal, (1, 7)), (cardinal, (2, 6, 0))):
-        sheet = pygame.image.load(assets / name).convert_alpha()
-        width, height = sheet.get_width() // 4, sheet.get_height() // len(angles)
-        for row, angle in enumerate(angles):
-            for column in range(4):
-                cell = sheet.subsurface((column * width, row * height, width, height))
-                body = cell.subsurface(cell.get_bounding_rect(min_alpha=96))
-                frame = pygame.transform.smoothscale(
-                    body,
-                    (
-                        round(height_px * body.get_width() / body.get_height()),
-                        height_px,
-                    ),
-                )
-                frames[angle, column] = frame
-                if angle not in (2, 6):
-                    frames[(4 - angle) % 8, column] = pygame.transform.flip(
-                        frame, True, False
-                    )
-    return frames
-
-
 class CharacterSprite:
     """Keep per-character animation state independent of the scene and camera."""
 
@@ -75,9 +45,9 @@ class CharacterSprite:
         pygame.draw.ellipse(self.shadow, (20, 12, 18, 108), (14, 5, 52, 17))
 
     @classmethod
-    def scavenger(cls, assets: Path) -> "CharacterSprite":
-        """Load the scavenger sheets once after display initialisation."""
-        return cls(_sprites(assets), _sprites(assets, sprinting=True))
+    def scavenger(cls, assets: AssetManager) -> "CharacterSprite":
+        """Share prepared artwork while keeping gait state local to this character."""
+        return cls(assets.scavenger_frames(), assets.scavenger_frames(sprinting=True))
 
     def draw(self, canvas: pygame.Surface, feet: tuple[int, int]) -> None:
         """Anchor the shadow and current pose at the supplied canvas position."""

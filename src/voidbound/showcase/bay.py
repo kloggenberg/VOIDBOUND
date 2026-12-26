@@ -1,5 +1,7 @@
 """Run the combat-free industrial bay with the existing fixed-step simulation."""
 
+from pathlib import Path
+
 import pygame
 
 from voidbound.core import settings
@@ -7,9 +9,12 @@ from voidbound.core.display import Display
 from voidbound.core.game import movement_input
 from voidbound.core.timing import FIXED_DT, FixedStepClock
 from voidbound.entities.player import Player
+from voidbound.rendering.assets import AssetManager
 from voidbound.rendering.character import CharacterSprite
 from voidbound.showcase.projection import DECK, project, steering
-from voidbound.showcase.view import ASSETS, BayView
+from voidbound.showcase.view import BayView
+
+ASSETS = Path(__file__).parent
 
 
 def explore() -> None:
@@ -19,8 +24,9 @@ def explore() -> None:
         pygame.font.init()
         display = Display((1280, 720), integer_scale=False)
         pygame.display.set_caption("VOIDBOUND  |  Sector 03  -  Coolant Rib A")
-        view = BayView(display.canvas)
-        character = CharacterSprite.scavenger(ASSETS)
+        assets = AssetManager(ASSETS)
+        view = BayView(display.canvas, assets)
+        character = CharacterSprite.scavenger(assets)
         player = Player(pygame.Vector2(DECK.center), size=36)
         simulation = FixedStepClock()
         clock = pygame.time.Clock()
