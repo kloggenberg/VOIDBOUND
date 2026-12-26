@@ -48,7 +48,10 @@ def dash_heading(
         delta = pointer + pygame.Vector2(viewport.topleft) - feet
         if delta.length_squared() > 1e-8:
             return delta
-    return project(player.position + player.aim_dir) - feet
+    # Symmetric samples cancel the bilinear deck's curvature term, leaving
+    # the projected heading at the player's feet.
+    half_step = player.aim_dir * 0.5
+    return project(player.position + half_step) - project(player.position - half_step)
 
 
 def step_player(

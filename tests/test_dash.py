@@ -26,6 +26,18 @@ def test_dash_heading_prioritises_movement_then_cursor() -> None:
     assert dash_heading(player, idle, cursor, viewport).normalize() == (1, 0)
 
 
+def test_fallback_aim_reverses_exactly_off_centre() -> None:
+    """Opposite aim directions must remain opposite on the sloped deck."""
+    player = Player(pygame.Vector2(128, 384))
+    viewport = pygame.Rect(0, 0, 1280, 720)
+    player.aim_dir = pygame.Vector2(3, -4).normalize()
+    forward = dash_heading(player, pygame.Vector2(), None, viewport)
+    player.aim_dir = -player.aim_dir
+    backward = dash_heading(player, pygame.Vector2(), None, viewport)
+    assert forward.length_squared() > 0
+    assert backward == -forward
+
+
 @pytest.mark.parametrize("heading", [(1, 0), (0, -1), (-1, 1)])
 def test_dash_locks_heading_and_distance(heading: tuple[int, int]) -> None:
     """Changing movement and sprint input cannot redirect an active dash."""
