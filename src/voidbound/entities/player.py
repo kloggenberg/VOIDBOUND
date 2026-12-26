@@ -27,7 +27,8 @@ class Player:
         size: Hitbox side length in pixels.
         max_health: Starting health and upper limit for healing.
         health: Remaining hit points. Zero means dead.
-        facing: Last nonzero direction of movement or aim, normalised.
+        facing: Last normalised movement input.
+        aim_dir: Last valid world-space aim, independent of movement.
         invulnerability_duration: Protection time in seconds after a nonlethal hit.
         invulnerability_remaining: Seconds before another hit can land.
     """
@@ -39,6 +40,7 @@ class Player:
     invulnerability_duration: float = 0.5  # Seconds
     health: int = field(init=False)
     facing: pygame.Vector2 = field(init=False)
+    aim_dir: pygame.Vector2 = field(init=False)
     invulnerability_remaining: float = field(init=False, default=0.0)
     _moving: bool = field(init=False, default=False)
 
@@ -85,8 +87,15 @@ class Player:
         self.position = position.copy()
         self.health = self.max_health
         self.facing = pygame.Vector2(0, 1)
+        self.aim_dir = self.facing.copy()
         self.invulnerability_remaining = 0.0
         self._moving = False
+
+    def aim_at(self, target: pygame.Vector2) -> None:
+        """Keep the last heading when the target coincides with the player."""
+        delta = target - self.position
+        if delta.length_squared() > 1e-8:
+            self.aim_dir = delta.normalize()
 
     def update(
         self,

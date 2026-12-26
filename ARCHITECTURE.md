@@ -34,6 +34,13 @@ retaining fractional motion between frames. The backdrop, lights, dust and
 character share one rounded viewport. The sector label stays fixed on screen.
 The original arena continues to use instant tracking in world coordinates.
 
+Sector 03 samples the pointer after camera tracking. `Display.window_to_canvas`
+uses the presentation rectangle to remove window scaling and borders.
+`aim_target` adds the viewport origin and inverts the deck projection.
+`Player.aim_dir` stores the normalised world direction independently of
+the stride. The reticle uses the same canvas point directly. Losing mouse
+focus or entering a border hides the reticle and preserves the last aim.
+
 ### Original arena and reusable systems
 
 `main.py --arena` starts [core/game.py](src/voidbound/core/game.py).

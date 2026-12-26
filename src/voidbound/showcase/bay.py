@@ -11,10 +11,25 @@ from voidbound.core.timing import FIXED_DT, FixedStepClock
 from voidbound.entities.player import Player
 from voidbound.rendering.assets import AssetManager
 from voidbound.rendering.character import CharacterSprite
-from voidbound.showcase.projection import DECK, project, steering
-from voidbound.showcase.view import BayView
+from voidbound.showcase.projection import DECK, aim_target, project, steering
+from voidbound.showcase.view import BayView, draw_reticle
 
 ASSETS = Path(__file__).parent
+
+
+def _update_aim(display: Display, view: BayView, player: Player) -> None:
+    """Aim through the current frame's viewport and replace the system cursor."""
+    pointer = (
+        display.window_to_canvas(pygame.mouse.get_pos())
+        if pygame.mouse.get_focused()
+        else None
+    )
+    pygame.mouse.set_visible(pointer is None)
+    if pointer is None:
+        return
+    target = aim_target(pointer, view.camera.viewport)
+    player.aim_at(target)
+    draw_reticle(display.canvas, pointer)
 
 
 def explore() -> None:
@@ -50,6 +65,7 @@ def explore() -> None:
                 player.update(velocity, FIXED_DT, DECK)
                 character.gait.advance(project(player.position) - before, sprinting)
             view.draw(player.position, elapsed / 1000, character)
+            _update_aim(display, view, player)
             display.present()
     finally:
         pygame.quit()

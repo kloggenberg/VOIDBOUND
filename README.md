@@ -10,6 +10,9 @@ open onto vast machinery bays and catwalks cross deep shafts.
 Launch [the game](#launch-the-game) to explore Sector 03, Coolant Rib A.
 This industrial bay is the foundation for future development. Walk or
 sprint to the four edges of the deck to see the camera follow the scavenger.
+Move the mouse to aim the cyan reticle independently of travel. The
+scavenger's full-body animation still follows movement. Mouse buttons
+do not fire weapons yet.
 
 The deck is a single painted platform. The scavenger, lighting and dust
 animate independently. Machinery is part of the backdrop. Combat, procedural
@@ -56,6 +59,7 @@ run this instead
 | Control | Action |
 | --- | --- |
 | WASD or arrow keys | Move in eight directions |
+| Mouse | Aim in Sector 03 |
 | Hold either Shift key | Sprint at 1.6 times walking speed in Sector 03 |
 | F11 | Toggle fullscreen |
 | Escape or window close button | Quit |
