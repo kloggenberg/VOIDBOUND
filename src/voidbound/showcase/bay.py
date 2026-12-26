@@ -7,8 +7,9 @@ from voidbound.core.display import Display
 from voidbound.core.game import movement_input
 from voidbound.core.timing import FIXED_DT, FixedStepClock
 from voidbound.entities.player import Player
+from voidbound.rendering.character import CharacterSprite
 from voidbound.showcase.projection import DECK, project, steering
-from voidbound.showcase.view import BayView
+from voidbound.showcase.view import ASSETS, BayView
 
 
 def explore() -> None:
@@ -19,6 +20,7 @@ def explore() -> None:
         display = Display((1280, 720), integer_scale=False)
         pygame.display.set_caption("VOIDBOUND  |  Sector 03  -  Coolant Rib A")
         view = BayView(display.canvas)
+        character = CharacterSprite.scavenger(ASSETS)
         player = Player(pygame.Vector2(DECK.center), size=36)
         simulation = FixedStepClock()
         clock = pygame.time.Clock()
@@ -40,8 +42,8 @@ def explore() -> None:
                 player.speed = velocity.length()
                 before = project(player.position)
                 player.update(velocity, FIXED_DT, DECK)
-                view.gait.advance(project(player.position) - before, sprinting)
-            view.draw(player.position, elapsed / 1000)
+                character.gait.advance(project(player.position) - before, sprinting)
+            view.draw(player.position, elapsed / 1000, character)
             display.present()
     finally:
         pygame.quit()

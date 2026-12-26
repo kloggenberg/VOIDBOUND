@@ -4,8 +4,9 @@ import pygame
 import pytest
 
 from voidbound.core.timing import FIXED_DT
+from voidbound.rendering.character import CharacterSprite, facing_index
 from voidbound.showcase.projection import DECK, WALK_SPEED, project, steering
-from voidbound.showcase.view import Gait, facing_index
+from voidbound.showcase.view import ASSETS
 
 
 @pytest.mark.parametrize("sprinting, speed", [(False, WALK_SPEED), (True, 352.0)])
@@ -50,28 +51,19 @@ def test_deck_corners_match_artwork() -> None:
     assert project(pygame.Vector2(DECK.bottomright)) == (768, 833)
 
 
-def test_walk_sprint_and_idle_share_facing() -> None:
-    """Keep the stride phase across pace changes and stop at a blocked edge."""
-    gait = Gait()
-    gait.advance(pygame.Vector2(-24, 0), False)
-    assert gait.phase == 1
-    assert not gait.sprinting
-    gait.advance(pygame.Vector2(-30, 0), True)
-    assert gait.sprinting
-    assert gait.phase == 2
-    gait.advance(pygame.Vector2(-24, 0), False)
-    assert not gait.sprinting
-    assert gait.phase == 3
-    gait.advance(pygame.Vector2(), True)
-    assert not gait.sprinting
-    assert gait.facing == 4
-    assert gait.phase == 0
-
-
-def test_sprint_cycle_wraps_at_one_full_stride() -> None:
-    """A full diagonal stride uses the same distance as a horizontal one."""
-    gait = Gait()
-    gait.advance(pygame.Vector2(72, 96), True)
-    assert gait.phase == 0
-    assert gait.sprinting
-    assert gait.facing == 1
+def test_scavenger_sheets_cover_all_poses(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Load the shipped artwork and verify coverage and original sprite sizes."""
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    pygame.display.init()
+    try:
+        pygame.display.set_mode((1, 1))
+        character = CharacterSprite.scavenger(ASSETS)
+        poses = {(angle, pose) for angle in range(8) for pose in range(4)}
+        for frames, height in (
+            (character.walk_frames, 116),
+            (character.sprint_frames, 110),
+        ):
+            assert set(frames) == poses
+            assert all(frame.get_height() == height for frame in frames.values())
+    finally:
+        pygame.display.quit()

@@ -11,10 +11,16 @@ The bay uses the shared display, input, fixed-step clock and player.
 movement area to four corners in the painted scene. Its bilinear mapping
 accounts for different slopes at the near and far edges. Steering converts
 screen-relative steps back to world velocities before player movement.
-[BayView](src/voidbound/showcase/view.py) draws the animated scavenger,
-camera view, lights, dust and sector label on a 1280 x 720 canvas.
+[CharacterSprite](src/voidbound/rendering/character.py) loads the scavenger
+frames and draws the pose and contact shadow. Each fixed tick advances its
+gait using actual projected displacement after collision. Drawing a frame
+leaves the stride unchanged.
 
-Build on this loop. Extract character animation, projection and camera
+[BayView](src/voidbound/showcase/view.py) follows the player and passes the
+character its canvas foot position. It draws the backdrop, lights and dust
+before the character and the sector label afterwards.
+
+Build on this loop. Extract projection and camera
 tracking in stages, preserving the existing movement and framing. Centralise
 asset loading before replacing the painted floor with modular pieces.
 
