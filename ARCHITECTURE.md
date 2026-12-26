@@ -124,6 +124,18 @@ The R shortcut, inventory, restart flow and permanent profiles are planned.
 - Keep combat, movement timers and AI in simulation time. The camera and
   visual effects may interpolate between updates without moving hitboxes.
 
+## Weapon ownership
+
+Each player owns a [Loadout](src/voidbound/systems/weapons.py). The two
+equipped weapons share immutable tuning data across players and keep their
+own cooldowns. The combat system can call `try_start()` after checking
+attack eligibility. An early request leaves the timer unchanged.
+
+`Player.update` advances both timers in simulation seconds. Room entry and
+layout replacement retain the player and both slots. The current respawn
+helper creates a fresh starter pair. Permanent unlocks and death penalties
+remain open design work.
+
 ## Planned Sector 03 combat
 
 Build the [first fight](GAMEPLAY.md#the-first-fight) in the existing bay.
@@ -134,10 +146,8 @@ Keep the fixed-step loop, projection, camera and asset manager in place.
    displayed camera viewport origin, then use `DeckProjection.unproject` to
    recover the world target. Keep the last valid aim if the cursor coincides
    with the player. Check alignment after resizing and toggling fullscreen.
-2. Keep weapon definitions separate from mutable state. Store damage, reach,
-   arc or projectile speed, knockback, cooldown and charge cost or gain in
-   configuration data. The player and run own the equipped pair, current
-   charge, modifiers and timers. The future profile owns starting unlocks.
+2. Use the equipped definitions for attacks. Keep future charge balances
+   and modifiers with the player and run. The profile owns starting unlocks.
 3. Use `entities/` for actors and bolts. Resolve melee arcs, projectile hits,
    knockback, dash protection and charge changes in `systems/` against world
    footprints. Reuse collision and damage handling where applicable.
