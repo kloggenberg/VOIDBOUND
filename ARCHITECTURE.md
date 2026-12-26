@@ -34,12 +34,20 @@ retaining fractional motion between frames. The backdrop, lights, dust and
 character share one rounded viewport. The sector label stays fixed on screen.
 The original arena continues to use instant tracking in world coordinates.
 
-Sector 03 samples the pointer after camera tracking. `Display.window_to_canvas`
+Sector 03 samples the pointer once per frame. `Display.window_to_canvas`
 uses the presentation rectangle to remove window scaling and borders.
 `aim_target` adds the viewport origin and inverts the deck projection.
 `Player.aim_dir` stores the normalised world direction independently of
 the stride. The reticle uses the same canvas point directly. Losing mouse
 focus or entering a border hides the reticle and preserves the last aim.
+
+Space captures the movement heading or the direction to the pointer in
+the displayed viewport. The next fixed tick consumes that request once.
+The player's [Dash](src/voidbound/systems/dash.py) tracks the locked
+heading, protection and cooldown separately from hit recovery. Each tick
+converts projected dash travel into world velocity for normal collision
+handling. The character renderer stamps fading copies of the current pose
+at previous projected positions only when the player actually moves.
 
 ### Original arena and reusable systems
 
@@ -109,8 +117,8 @@ The R shortcut, inventory, restart flow and permanent profiles are planned.
   discards excess whole ticks and carries the fractional remainder.
 - Poll events and sample held movement once per display frame. Reuse that
   input for zero or more simulation ticks. Draw once per frame and advance
-  lighting using elapsed frame time. Future one-shot actions such as dash
-  should queue until the next tick and fire once.
+  lighting using elapsed frame time. Queue one-shot actions until the
+  next tick and fire them once.
 - The planned `states/` package will control transitions from MENU to PLAYING, then GAME_OVER on
   death. Restart creates a new run. Only PLAYING advances the dungeon.
 - Keep combat, movement timers and AI in simulation time. The camera and
