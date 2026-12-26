@@ -2,10 +2,29 @@
 
 ## Current implementation
 
-By default, [main.py](main.py) starts the loop in [core/game.py](src/voidbound/core/game.py).
+[main.py](main.py) starts [the Sector 03 loop](src/voidbound/showcase/bay.py)
+by default. The existing `--showcase` option follows the same path.
 All package paths below are relative to `src/voidbound/`.
 
-| Area | Current responsibilities |
+The bay uses the shared display, input, fixed-step clock and player.
+[Projection](src/voidbound/showcase/projection.py) maps a 512 x 512
+movement area to four corners in the painted scene. Its bilinear mapping
+accounts for different slopes at the near and far edges. Steering converts
+screen-relative steps back to world velocities before player movement.
+[BayView](src/voidbound/showcase/view.py) draws the animated scavenger,
+camera view, lights, dust and sector label on a 1280 x 720 canvas.
+
+Build on this loop. Extract character animation, projection and camera
+tracking in stages, preserving the existing movement and framing. Centralise
+asset loading before replacing the painted floor with modular pieces.
+
+### Original arena and reusable systems
+
+`main.py --arena` starts [core/game.py](src/voidbound/core/game.py).
+The arena owns the current combat and room integration. Sector 03 creates
+its player directly and has yet to adopt the arena's run and world systems.
+
+| Area| Area | Current responsibilities |
 | --- | --- |
 | `core/` | Input, fixed-step simulation, camera and display scaling |
 | `entities/` | Player movement, health and invulnerability, enemy pursuit and attacks |
@@ -31,27 +50,6 @@ torch positions together on first use. The renderer caches them by tilemap
 identity across room visits. Weak keys allow a discarded map's cache entry
 to expire. Layouts are static after creation. Replace the map to change the
 layout. Walls still share the floor surface until the depth-ordering work.
-
-### Showcase and migration
-
-`main.py --showcase` starts [bay.py](src/voidbound/showcase/bay.py).
-Its [projection](src/voidbound/showcase/projection.py) maps a 512 x 512
-movement area to four corners in a single painted scene. The bilinear
-mapping accounts for different slopes at the near and far edges.
-[BayView](src/voidbound/showcase/view.py) draws the animated scavenger,
-camera view, lights, dust and sector label on a 1280 x 720 canvas.
-
-Keep that walkthrough available for comparison throughout migration.
-
-1. Introduce a reusable projection for the main game. Define the two
-   diagonal tile axes once and share the forward and inverse transforms
-   between rendering and input. Keep the painted deck constants in the demo.
-2. Integrate screen-relative steering with the existing player and collision
-   system. Let the renderer select directional walk and sprint frames.
-3. Follow the projected player smoothly and clamp against projected scene
-   bounds. Compare framing at platform edges and in fullscreen.
-4. Centralise asset loading and caching. Assemble a playable bay from
-   modular pieces before introducing procedural layouts.
 
 ## Target ownership
 
