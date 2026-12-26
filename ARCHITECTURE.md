@@ -14,8 +14,15 @@ world dimensions, top corner, half-width and two vertical spans.
 area onto the painted bay. Its bilinear mapping
 accounts for different slopes at the near and far edges. Steering converts
 screen-relative steps back to world velocities before player movement.
-[CharacterSprite](src/voidbound/rendering/character.py) loads the scavenger
-frames and draws the pose and contact shadow. Each fixed tick advances its
+
+After display creation, the bay creates one [AssetManager](src/voidbound/rendering/assets.py)
+for the session. It caches images by filename, alpha mode and output size.
+The scavenger cache retains prepared walk and sprint frames, allowing the
+source sheets to be released. Treat shared surfaces as read-only and copy
+them before applying per-instance changes.
+
+[CharacterSprite](src/voidbound/rendering/character.py) owns its gait and
+draws the shared pose and its contact shadow. Each fixed tick advances its
 gait using actual projected displacement after collision. Drawing a frame
 leaves the stride unchanged.
 

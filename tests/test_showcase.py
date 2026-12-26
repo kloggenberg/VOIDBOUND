@@ -4,9 +4,10 @@ import pygame
 import pytest
 
 from voidbound.core.timing import FIXED_DT
+from voidbound.rendering.assets import AssetManager
 from voidbound.rendering.character import CharacterSprite, facing_index
+from voidbound.showcase.bay import ASSETS
 from voidbound.showcase.projection import DECK, WALK_SPEED, project, steering
-from voidbound.showcase.view import ASSETS
 
 
 @pytest.mark.parametrize("sprinting, speed", [(False, WALK_SPEED), (True, 352.0)])
@@ -57,7 +58,12 @@ def test_scavenger_sheets_cover_all_poses(monkeypatch: pytest.MonkeyPatch) -> No
     pygame.display.init()
     try:
         pygame.display.set_mode((1, 1))
-        character = CharacterSprite.scavenger(ASSETS)
+        assets = AssetManager(ASSETS)
+        character = CharacterSprite.scavenger(assets)
+        other = CharacterSprite.scavenger(assets)
+        assert other.walk_frames is character.walk_frames
+        assert other.sprint_frames is character.sprint_frames
+        assert other.gait is not character.gait
         poses = {(angle, pose) for angle in range(8) for pose in range(4)}
         for frames, height in (
             (character.walk_frames, 116),
