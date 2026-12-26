@@ -6,6 +6,7 @@ from enum import StrEnum
 import pygame
 
 from voidbound.systems.collision import resolve_walls
+from voidbound.systems.dash import Dash
 
 
 class PlayerState(StrEnum):
@@ -29,6 +30,7 @@ class Player:
         health: Remaining hit points. Zero means dead.
         facing: Last normalised movement input.
         aim_dir: Last valid world-space aim, independent of movement.
+        dash: Burst direction, cooldown and damage protection.
         invulnerability_duration: Protection time in seconds after a nonlethal hit.
         invulnerability_remaining: Seconds before another hit can land.
     """
@@ -41,6 +43,7 @@ class Player:
     health: int = field(init=False)
     facing: pygame.Vector2 = field(init=False)
     aim_dir: pygame.Vector2 = field(init=False)
+    dash: Dash = field(init=False)
     invulnerability_remaining: float = field(init=False, default=0.0)
     _moving: bool = field(init=False, default=False)
 
@@ -63,7 +66,12 @@ class Player:
         Args:
             amount: Hit points to subtract, clamped at zero remaining health.
         """
-        if amount <= 0 or self.health == 0 or self.invulnerability_remaining > 0:
+        if (
+            amount <= 0
+            or self.health == 0
+            or self.invulnerability_remaining > 0
+            or self.dash.protected
+        ):
             return
         self.health = max(0, self.health - amount)
         if self.health > 0:
@@ -88,6 +96,7 @@ class Player:
         self.health = self.max_health
         self.facing = pygame.Vector2(0, 1)
         self.aim_dir = self.facing.copy()
+        self.dash = Dash()
         self.invulnerability_remaining = 0.0
         self._moving = False
 

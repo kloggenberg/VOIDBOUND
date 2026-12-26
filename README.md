@@ -62,6 +62,7 @@ run this instead
 | --- | --- |
 | WASD or arrow keys | Move in eight directions |
 | Mouse | Aim in Sector 03 |
+| Space | Dash along movement or towards the reticle when stationary |
 | Hold either Shift key | Sprint at 1.6 times walking speed in Sector 03 |
 | F11 | Toggle fullscreen |
 | Escape or window close button | Quit |

@@ -75,5 +75,6 @@ class BayView:
         self.canvas.blit(self.backdrop, (0, 0), viewport)
         self._atmosphere(viewport)
 
+        character.draw_trail(self.canvas, viewport)
         character.draw(self.canvas, self.camera.world_to_screen(feet))
         self.canvas.blit(self.tag, (20, 20))
