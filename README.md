@@ -20,6 +20,7 @@ See [artwork provenance and prompts](SHOWCASE_ART.md).
 
 - [Project scope](PROJECT_SCOPE.md) covers the industrial art direction and Phase 1 goals.
 - [Gameplay design](GAMEPLAY.md) describes planned combat and weapon progression.
+- [Combat art direction](COMBAT_ART_DIRECTION.md) covers weapon designs, enemy silhouettes and effects.
 - [Architecture](ARCHITECTURE.md) explains current systems and planned changes.
 - [Roadmap](ROADMAP.md) lists the development sequence and playable checkpoints.
 - [Agent guide](AGENTS.md) records the repository workflow for coding assistants.

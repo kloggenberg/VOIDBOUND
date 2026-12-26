@@ -3,6 +3,8 @@
 Sector 03 is the first combat playground. Today the scavenger can walk and
 sprint around the painted bay. This document describes planned gameplay.
 See the [README](README.md) for current controls.
+Use the [combat concept sheet and art guide](COMBAT_ART_DIRECTION.md)
+when designing weapon poses, enemy warnings and hit effects.
 
 ## The first fight
 

@@ -25,6 +25,9 @@ during runs and future town unlocks. Death penalties and extraction remain open.
 
 ## Art direction
 
+Follow the [combat art direction](COMBAT_ART_DIRECTION.md) for weapons,
+enemies and attack effects.
+
 Use the [Sector 03 walkthrough](README.md#industrial-showcase) as the visual
 reference. Look down across a diamond-shaped deck with both grid axes running
 diagonally on screen. Build the floor from reusable slabs, grates and edge
