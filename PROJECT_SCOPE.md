@@ -15,12 +15,13 @@ is playable now. The following sections describe the target.
 
 1. Start from the menu and enter a connected, seeded dungeon.
 2. Read the sector name, find a route through the machinery and explore.
-3. Evade enemies, dash across openings and fight at close range.
+3. Aim while moving, dash into reach and land melee hits to charge ranged shots.
 4. On death, review the game-over screen and start a fresh run.
 
 During development, **R** rebuilds the layout in place. Regeneration preserves
 player health and run progress. Starting a new run resets temporary progress.
-These operations must remain distinct as equipment and upgrades arrive.
+See [gameplay design](GAMEPLAY.md) for the starter weapons, discoveries
+during runs and future town unlocks. Death penalties and extraction remain open.
 
 ## Art direction
 
@@ -68,7 +69,9 @@ in windowed and fullscreen play as the main renderer migrates.
 - Simulation runs at a fixed 60 Hz. Target 60 FPS on typical desktop hardware.
 - WASD and arrows move relative to the screen at consistent speed across
   eight headings. Hold either Shift key to sprint at 1.6 times walking speed.
-  Match facing and gait to movement. Return to idle when fully blocked.
+  Match the stride to actual travel and stop it when fully blocked.
+- Mouse aim controls attacks independently of travel. Confirmed melee
+  hits restore charge for ranged shots. Show health, charge and dash readiness.
 - Axis-separated collision
   prevents entering solids. Dash respects walls, has a cooldown and grants
   brief invulnerability.

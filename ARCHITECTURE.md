@@ -109,6 +109,27 @@ The R shortcut, inventory, restart flow and permanent profiles are planned.
 - Keep combat, movement timers and AI in simulation time. The camera and
   visual effects may interpolate between updates without moving hitboxes.
 
+## Planned Sector 03 combat
+
+Build the [first fight](GAMEPLAY.md#the-first-fight) in the existing bay.
+Keep the fixed-step loop, projection, camera and asset manager in place.
+
+1. In `core/`, reuse the destination rectangle from `Display.present` to
+   exclude window borders and scale the pointer into canvas pixels. Add the
+   displayed camera viewport origin, then use `DeckProjection.unproject` to
+   recover the world target. Keep the last valid aim if the cursor coincides
+   with the player. Check alignment after resizing and toggling fullscreen.
+2. Keep weapon definitions separate from mutable state. Store damage, reach,
+   arc or projectile speed, knockback, cooldown and charge cost or gain in
+   configuration data. The player and run own the equipped pair, current
+   charge, modifiers and timers. The future profile owns starting unlocks.
+3. Use `entities/` for actors and bolts. Resolve melee arcs, projectile hits,
+   knockback, dash protection and charge changes in `systems/` against world
+   footprints. Reuse collision and damage handling where applicable.
+4. Project the target back to the canvas for the reticle. Keep visual
+   feedback in `rendering/` and health, charge and cooldown indicators in
+   `ui/`. Camera shake must leave world hitboxes unchanged.
+
 ## World generation
 
 The planned `world/generator.py` will take a seed and generation settings. Use a local
@@ -132,7 +153,7 @@ screen, with one axis moving left and the other right.
 For input, normalise the held direction in screen space and apply the walk
 or sprint speed for one tick. Invert that projected step to get a world
 displacement. Resolve each world axis against solids. Project the actual
-displacement back to determine facing and distance travelled for animation.
+displacement back to determine stride direction and distance for animation.
 A blocked player stays idle even while Shift is held.
 
 Anchor tall artwork at its projected base. A taller pillar can cover more
